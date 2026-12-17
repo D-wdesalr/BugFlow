@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BugFlow 工单管理系统 · 交互原型</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1520'/%3E%3Cpath d='M9 12h14M9 16h14M9 20h8' stroke='%234d74ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0d1520; --ink-2:#131e2c; --ink-3:#1b2938;
+  --paper:#f3f5f8; --surface:#ffffff;
+  --line:#dde3ec; --line-soft:#eaeef4; --line-strong:#c5cedb;
+  --text:#131c2a; --muted:#5f6d80; --dim:#8b97a8;
+  --primary:#2a4fd7; --primary-deep:#1e3cae; --primary-soft:#e9edfc; --primary-ring:rgba(42,79,215,.18);
+  --danger:#cf3140; --danger-soft:#fbeaec;
+  --warn:#b0700f; --warn-soft:#fbf0da;
+  --ok:#137f57; --ok-soft:#e4f5ed;
+  --violet:#6a4fc0; --violet-soft:#f0ecfb;
+  --slate:#5b6b82; --slate-soft:#eef1f5;
+  --radius:8px; --radius-sm:6px;
+  --shadow:0 18px 40px -26px rgba(13,21,32,.45);
+  --font:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","Consolas","SFMono-Regular",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4,p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+::selection{background:#d8e0fb}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c9d2df;border-radius:8px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 通用控件 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;border:1px solid transparent;transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-deep);border-color:var(--primary-deep)}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--text)}
+.btn-ghost:hover{border-color:var(--line-strong);background:#fafbfd}
+.btn-subtle{background:var(--paper);border-color:var(--line-soft);color:var(--muted)}
+.btn-subtle:hover{color:var(--text);border-color:var(--line-strong)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#b32634}
+.btn-danger-ghost{background:var(--surface);border-color:var(--line);color:var(--danger)}
+.btn-danger-ghost:hover{border-color:#e8b6bb;background:var(--danger-soft)}
+.btn-sm{height:29px;padding:0 10px;font-size:12px;border-radius:5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,[data-act]:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.icon-btn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--muted)}
+.icon-btn:hover{background:var(--paper);color:var(--text)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field > label{font-size:12px;color:var(--muted);font-weight:500}
+.field .req{color:var(--danger);margin-left:2px}
+.input,.select,.textarea{width:100%;height:38px;padding:0 11px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring)}
+.input::placeholder,.textarea::placeholder{color:#a3adbd}
+.textarea{height:auto;min-height:96px;padding:9px 11px;line-height:1.6;resize:vertical}
+.select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235f6d80' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px;cursor:pointer}
+.check{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer;min-height:32px}
+.check input{width:15px;height:15px;accent-color:var(--primary);cursor:pointer}
+.form-error{min-height:18px;font-size:12px;color:var(--danger);margin-top:-6px}
+
+/* ---------- 登录页 ---------- */
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:40px 18px;position:relative;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(rgba(42,79,215,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(42,79,215,.045) 1px,transparent 1px),
+    linear-gradient(rgba(13,21,32,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(13,21,32,.035) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;}
+.login-card{width:100%;max-width:412px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 28px 70px -34px rgba(13,21,32,.42);overflow:hidden;position:relative}
+.login-strip{height:3px;background:var(--ink)}
+.login-body{padding:30px 34px 26px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo-mark{width:42px;height:42px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:none}
+.brand-title{font-size:19px;font-weight:600;letter-spacing:.01em;line-height:1.25}
+.brand-sub{font-size:12px;color:var(--dim);margin-top:2px}
+.lifecycle{display:flex;align-items:center;gap:0;margin:0 0 24px;padding:10px 10px;border:1px solid var(--line-soft);border-radius:6px;background:#fafbfd}
+.lc-step{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--dim);white-space:nowrap}
+.lc-dot{width:5px;height:5px;border-radius:50%;background:#c3cbd8;flex:none}
+.lc-step:last-child .lc-dot{background:var(--ok)}
+.lc-line{flex:1;height:1px;background:var(--line);margin:0 6px;min-width:8px}
+.login-form .field{margin-bottom:15px}
+.login-form .input{height:42px;font-size:14px}
+.login-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px;flex-wrap:wrap}
+.login-actions .check{margin:0}
+.demo-role{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+.demo-role select{height:28px;width:auto;font-size:12px;border-radius:5px;padding:0 26px 0 8px;background-color:#fafbfd}
+.btn-login{width:100%;height:42px;font-size:14px;font-weight:600;justify-content:center}
+.login-hint{font-size:11px;color:var(--dim);margin-top:14px;line-height:1.7}
+.login-foot{padding:14px 34px;border-top:1px solid var(--line-soft);background:#fafbfd;font-size:11px;color:var(--dim);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ---------- 应用骨架 ---------- */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:236px;flex:none;background:var(--ink);color:#c3cfdf;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;border-right:1px solid #182333;z-index:40}
+.sb-brand{height:62px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #1a2637}
+.sb-logo{width:30px;height:30px;border-radius:7px;background:#1a2a3f;display:grid;place-items:center;flex:none}
+.sb-name{font-size:14px;font-weight:600;color:#eaf0f8;line-height:1.2}
+.sb-tag{font-size:10px;color:#6f829b;letter-spacing:.06em}
+.sb-nav{padding:14px 10px;flex:1;overflow:auto}
+.sb-group{font-size:10.5px;color:#64778f;letter-spacing:.12em;padding:12px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:6px;color:#a9b7ca;font-size:13px;cursor:pointer;position:relative;transition:background .15s,color .15s}
+.nav-item:hover{background:#131f2e;color:#e6edf7}
+.nav-item.active{background:#16253a;color:#fff}
+.nav-item.active::before{content:"";position:absolute;left:-10px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:#4d74ff}
+.nav-item svg{width:16px;height:16px;flex:none;opacity:.8}
+.nav-badge{margin-left:auto;font-size:10.5px;line-height:1;padding:4px 6px;border-radius:4px;background:#22344c;color:#9db0c8;font-family:var(--mono)}
+.nav-badge.hot{background:#3a2026;color:#f2a6ad}
+.sb-foot{border-top:1px solid #1a2637;padding:12px 14px;display:flex;align-items:center;gap:9px}
+.avatar{width:30px;height:30px;border-radius:7px;background:#243852;color:#dbe7f8;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.sb-user{min-width:0;flex:1}
+.sb-user-name{font-size:12.5px;color:#e7eef8;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user-role{font-size:10.5px;color:#8497af}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* ---------- 顶栏 ---------- */
+.topbar{height:58px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 18px;position:sticky;top:0;z-index:30}
+.menu-btn{display:none;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+.crumbs{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.scope-btn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:5px;background:#fff;font-size:12.5px;color:var(--text);max-width:190px}
+.scope-btn:hover{border-color:var(--primary);color:var(--primary)}
+.scope-btn .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);flex:none}
+.scope-btn .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scope-btn svg{width:11px;height:11px;opacity:.5;flex:none}
+.crumb-sep{color:var(--line-strong);font-size:12px}
+.demo-chip{display:inline-flex;align-items:center;gap:5px;height:23px;padding:0 8px;border-radius:4px;background:#f6f0df;color:#8a6413;font-size:10.5px;letter-spacing:.02em;white-space:nowrap}
+.top-actions{display:flex;align-items:center;gap:6px;flex:none}
+.top-divider{width:1px;height:26px;background:var(--line-soft);margin:0 4px}
+.role-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 6px;border-radius:6px;border:1px solid transparent}
+.role-btn:hover{background:var(--paper);border-color:var(--line-soft)}
+.role-btn .avatar{width:27px;height:27px;border-radius:6px;font-size:11px}
+.role-btn .who{text-align:left;line-height:1.15}
+.role-btn .who b{display:block;font-size:12.5px;font-weight:600}
+.role-btn .who span{display:block;font-size:10.5px;color:var(--dim)}
+.role-btn svg{width:11px;height:11px;opacity:.5}
+
+/* ---------- 页面容器 ---------- */
+.page{padding:20px 24px 48px;flex:1;width:100%;max-width:1560px;margin:0 auto}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.page-title{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.page-desc{font-size:12.5px;color:var(--muted);margin-top:4px;max-width:60ch}
+.page-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.back-link:hover{color:var(--primary)}
+.back-link svg{width:13px;height:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line-soft)}
+.card-title{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card-sub{font-size:11.5px;color:var(--dim)}
+
+/* ---------- 筛选栏与表格 ---------- */
+.filterbar{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:11px 14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.filterbar .select{width:auto;min-width:112px;height:32px;font-size:12.5px}
+.filterbar label.f-lite{font-size:11.5px;color:var(--dim);margin-right:-4px}
+.tabs{display:flex;align-items:center;gap:2px;background:var(--paper);border-radius:6px;padding:3px}
+.tab{height:26px;padding:0 10px;border-radius:4px;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{background:#fff;color:var(--primary);box-shadow:0 1px 2px rgba(13,21,32,.08);font-weight:500}
+.tab .cnt{font-size:10px;color:var(--dim);font-family:var(--mono)}
+.filterbar .spacer{flex:1}
+.result-meta{font-size:11.5px;color:var(--dim);font-family:var(--mono);white-space:nowrap}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius)}
+table.tbl{width:100%;border-collapse:collapse;table-layout:fixed;min-width:840px}
+.tbl thead th{background:#f8f9fb;color:var(--muted);font-size:11.5px;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.02em}
+.tbl tbody td{padding:10px 12px;border-bottom:1px solid var(--line-soft);font-size:12.5px;vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr.clickable{cursor:pointer}
+.tbl tbody tr.clickable:hover{background:#f8faff}
+.cell-main{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cell-main b{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.cell-main span{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mono{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:-.01em}
+.tnum{font-variant-numeric:tabular-nums}
+.muted{color:var(--dim)}
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap}
+.pill .pd{width:5px;height:5px;border-radius:50%;flex:none}
+.s-new{background:var(--slate-soft);color:#4c5b70}.s-new .pd{background:var(--slate)}
+.s-processing{background:var(--primary-soft);color:var(--primary-deep)}.s-processing .pd{background:var(--primary)}
+.s-review{background:var(--warn-soft);color:var(--warn)}.s-review .pd{background:var(--warn)}
+.s-retest{background:var(--violet-soft);color:var(--violet)}.s-retest .pd{background:var(--violet)}
+.s-closed{background:var(--ok-soft);color:var(--ok)}.s-closed .pd{background:var(--ok)}
+.pri{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500}
+.pri i{width:3px;height:12px;border-radius:2px;display:block}
+.pri-urgent{color:var(--danger)}.pri-urgent i{background:var(--danger)}
+.pri-high{color:#a4610c}.pri-high i{background:#d98a24}
+.pri-medium{color:#3f5a7a}.pri-medium i{background:#5b7c9e}
+.pri-low{color:#6e7b8f}.pri-low i{background:#a2adbc}
+
+.star{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;color:#b3bdcb}
+.star:hover{background:#f4f6fa;color:#c08a12}
+.star.on{color:#d29a1b}
+.star svg{width:15px;height:15px}
+
+.issuerow-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.issuerow-title b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.issuerow-title span{font-size:10.5px;color:var(--dim);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-top:1px solid var(--line-soft);flex-wrap:wrap;background:#fcfdfe;border-radius:0 0 var(--radius) var(--radius)}
+.pager-info{font-size:11.5px;color:var(--dim)}
+.pager-btns{display:flex;align-items:center;gap:3px}
+.pg{min-width:28px;height:28px;padding:0 8px;border-radius:5px;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;font-family:var(--mono)}
+.pg:hover{background:var(--paper);color:var(--text)}
+.pg.active{background:var(--primary-soft);color:var(--primary-deep);font-weight:600;border-color:#cdd7f8}
+.pg:disabled{opacity:.35;cursor:not-allowed}
+.pg svg{width:12px;height:12px}
+
+.fab{position:fixed;right:26px;bottom:26px;height:44px;padding:0 18px;border-radius:999px;background:var(--primary);color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 14px 28px -12px rgba(42,79,215,.7);z-index:25;transition:transform .15s,background .15s}
+.fab:hover{background:var(--primary-deep);transform:translateY(-1px)}
+.fab svg{width:15px;height:15px}
+
+/* ---------- 工单详情 ---------- */
+.detail-top{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px 16px;margin-bottom:14px}
+.detail-kicker{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.detail-kicker .mono{font-size:11.5px;color:var(--dim)}
+.detail-title{font-size:22px;font-weight:600;line-height:1.35;letter-spacing:-.01em;padding-right:44px}
+.detail-star{position:absolute;right:16px;top:16px}
+.detail-top > div{position:relative}
+.meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px;margin-top:16px;padding-top:15px;border-top:1px solid var(--line-soft)}
+.meta-k{font-size:10.5px;color:var(--dim);margin-bottom:3px}
+.meta-v{font-size:12.5px;display:flex;align-items:center;gap:6px}
+.meta-v .avatar{width:20px;height:20px;border-radius:4px;font-size:9.5px}
+.section-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px}
+.section-head{padding:12px 18px;border-bottom:1px solid var(--line-soft);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.section-body{padding:16px 18px}
+.desc-body{font-size:13.5px;line-height:1.85;color:#26303e;max-width:78ch}
+.desc-body p{margin-bottom:10px}
+.desc-body .steps{margin:10px 0 10px 0;padding-left:18px;list-style:decimal;color:#3b4757}
+.desc-body .steps li{padding-left:2px;margin-bottom:4px}
+.attach-line{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:11.5px;color:var(--dim);font-family:var(--mono)}
+.action-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.action-note{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.7}
+.state-hint{font-size:12px;color:var(--muted);padding:9px 12px;background:#fafbfd;border:1px dashed var(--line);border-radius:6px;margin-top:12px}
+.timeline{position:relative;padding-left:0}
+.tl-item{display:grid;grid-template-columns:96px 18px 1fr;gap:0 10px;position:relative;padding-bottom:18px}
+.tl-item:last-child{padding-bottom:0}
+.tl-time{font-family:var(--mono);font-size:10.5px;color:var(--dim);padding-top:2px;text-align:right;line-height:1.5}
+.tl-axis{position:relative;display:flex;justify-content:center}
+.tl-dot{width:7px;height:7px;border-radius:50%;background:var(--primary);margin-top:7px;z-index:1;box-shadow:0 0 0 3px #eaeeFB}
+.tl-dot.gray{background:#b7c1cf;box-shadow:0 0 0 3px #f1f4f8}
+.tl-dot.green{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.tl-line{position:absolute;top:14px;bottom:-18px;width:1px;background:var(--line-soft)}
+.tl-item:last-child .tl-line{display:none}
+.tl-body{min-width:0;padding-top:0}
+.tl-body b{font-size:12.5px;font-weight:600}
+.tl-body .tl-actor{font-size:11.5px;color:var(--muted);margin-left:6px}
+.tl-body p{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.65}
+.tl-quote{font-size:11.5px;color:#5a6778;background:#f8f9fb;border-left:2px solid var(--line);padding:5px 9px;margin-top:5px;border-radius:0 4px 4px 0}
+
+/* ---------- 数据看板 ---------- */
+.scope-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.scope-row .select{width:auto;min-width:150px;height:34px;font-size:12.5px;background-color:#fff}
+.scope-row .hint{font-size:11.5px;color:var(--dim)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px 14px;position:relative;overflow:hidden}
+.stat .k{font-size:11.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stat .k svg{width:15px;height:15px;color:#b3bdcc}
+.stat .v{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:12px;font-weight:500;color:var(--dim);margin-left:5px;letter-spacing:0}
+.stat .foot{font-size:11px;color:var(--dim);margin-top:6px;display:flex;align-items:center;gap:6px}
+.stat .tag{font-size:10.5px;padding:2px 5px;border-radius:3px;background:var(--paper);color:var(--muted);font-family:var(--mono)}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line-strong)}
+.stat.accent-primary::after{background:var(--primary)}
+.stat.accent-warn::after{background:#d98a24}
+.stat.accent-ok::after{background:var(--ok)}
+.stat.accent-slate::after{background:var(--slate)}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 8px}
+.chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:2px}
+.chart-title{font-size:13px;font-weight:600}
+.chart-note{font-size:10.5px;color:var(--dim);margin-top:1px}
+.chart{height:232px;width:100%}
+.chart-legend-inline{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);margin-top:2px}
+.chart-legend-inline span{display:inline-flex;align-items:center;gap:5px}
+.chart-legend-inline i{width:7px;height:7px;border-radius:2px}
+
+/* ---------- 项目 / 团队 / 用户 ---------- */
+.info-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.info-main{min-width:0;flex:1}
+.info-name{font-size:19px;font-weight:600;display:flex;align-items:center;gap:10px}
+.info-id{font-family:var(--mono);font-size:10.5px;color:var(--dim);border:1px solid var(--line);padding:2px 6px;border-radius:4px}
+.info-desc{font-size:12.5px;color:var(--muted);margin-top:6px;max-width:72ch;line-height:1.7}
+.info-meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}
+.info-meta .kv{font-size:11px;color:var(--dim)}
+.info-meta .kv b{display:block;font-size:12.5px;color:var(--text);font-weight:500;margin-top:2px}
+.search-box{position:relative;display:inline-flex;align-items:center}
+.search-box svg{position:absolute;left:10px;width:13px;height:13px;color:var(--dim);pointer-events:none}
+.search-box .input{height:32px;padding-left:30px;width:210px;font-size:12.5px}
+
+.team-role{height:30px;font-size:12px;width:130px;background-color:#fff}
+.member-chip{display:inline-flex;align-items:center;gap:7px;padding:4px 8px 4px 4px;border:1px solid var(--line);border-radius:5px;font-size:12px;background:#fff;margin:0 6px 6px 0}
+.member-chip .avatar{width:20px;height:20px;border-radius:4px;font-size:9.5px}
+.status-dot{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.status-dot i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.status-dot.off i{background:#b3bdcb}
+.status-dot.off{color:var(--dim)}
+.switch{position:relative;width:34px;height:19px;border-radius:10px;background:#c8d1de;display:inline-block;vertical-align:middle;transition:background .15s;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--primary)}
+.switch.on::after{left:17px}
+
+/* ---------- 弹窗 ---------- */
+.modal-root{position:fixed;inset:0;z-index:60;display:none}
+.modal-root.open{display:block}
+.modal-mask{position:absolute;inset:0;background:rgba(9,16,26,.46)}
+.modal{position:relative;background:#fff;width:min(540px,calc(100vw - 32px));margin:9vh auto 0;border-radius:10px;box-shadow:0 30px 80px -30px rgba(9,16,26,.55);max-height:82vh;display:flex;flex-direction:column;animation:modalIn .18s ease-out}
+@keyframes modalIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line-soft)}
+.modal-title{font-size:15.5px;font-weight:600;line-height:1.4}
+.modal-sub{font-size:11.5px;color:var(--dim);margin-top:2px}
+.modal-x{width:28px;height:28px;border-radius:5px;display:grid;place-items:center;color:var(--dim);flex:none}
+.modal-x:hover{background:var(--paper);color:var(--text)}
+.modal-x svg{width:13px;height:13px}
+.modal-body{padding:16px 18px;overflow:auto}
+.modal-foot{padding:12px 18px 16px;display:flex;align-items:center;justify-content:flex-end;gap:8px;border-top:1px solid var(--line-soft);flex-wrap:wrap}
+.modal-foot .left{flex:1;font-size:11px;color:var(--dim);line-height:1.6}
+.wide{width:min(660px,calc(100vw - 32px))}
+.role-list{display:flex;flex-direction:column;gap:6px}
+.role-opt{display:flex;align-items:center;gap:11px;padding:9px 10px;border:1px solid var(--line-soft);border-radius:7px;cursor:pointer;text-align:left;width:100%}
+.role-opt:hover{border-color:var(--line-strong);background:#fafbfd}
+.role-opt.current{border-color:#c6d2f7;background:#f3f6ff}
+.role-opt .avatar{width:28px;height:28px}
+.role-opt .ro-main{flex:1;min-width:0}
+.role-opt .ro-name{font-size:12.5px;font-weight:600}
+.role-opt .ro-desc{font-size:10.5px;color:var(--dim);margin-top:1px}
+.role-opt .ro-cur{font-size:10px;color:var(--primary);border:1px solid #c6d2f7;padding:2px 6px;border-radius:3px}
+
+.dup-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.dup-item{border:1px solid var(--line);border-radius:6px;padding:9px 11px;background:#fcfdff}
+.dup-item .dt{font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:7px}
+.dup-item .dm{font-size:10.5px;color:var(--dim);margin-top:3px;font-family:var(--mono);display:flex;gap:12px;flex-wrap:wrap}
+.dup-score{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--danger);background:var(--danger-soft);padding:2px 6px;border-radius:3px}
+.warn-note{display:flex;gap:9px;padding:10px 11px;border:1px solid #f0d3a8;background:#fdf8ec;border-radius:6px;font-size:11.5px;color:#7d5a1b;line-height:1.65;margin-bottom:14px}
+.warn-note svg{width:15px;height:15px;flex:none;margin-top:1px;color:#b0700f}
+.dup-demo-hint{font-size:10.5px;color:var(--dim);margin-top:-6px;margin-bottom:10px}
+.dup-demo-hint code{font-family:var(--mono);font-size:10.5px;background:var(--paper);padding:1px 4px;border-radius:3px}
+.check-list{display:flex;flex-direction:column;gap:2px;max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px}
+.check-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:4px;cursor:pointer;min-height:44px}
+.check-row:hover{background:#f8faff}
+.check-row input{width:15px;height:15px;accent-color:var(--primary)}
+.check-row .avatar{width:24px;height:24px}
+.check-row .cr-main{flex:1;min-width:0}
+.check-row .cr-name{font-size:12px;font-weight:500}
+.check-row .cr-sub{font-size:10px;color:var(--dim);font-family:var(--mono)}
+.confirm-text{font-size:13px;line-height:1.75;color:#2b3546}
+.confirm-text b{font-weight:600}
+.mini-meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:10.5px;color:var(--dim);font-family:var(--mono)}
+
+/* ---------- Toast / 空态 ---------- */
+.toast-root{position:fixed;right:22px;bottom:22px;z-index:70;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:9px;background:#101a27;color:#e9f0f9;font-size:12px;line-height:1.5;padding:9px 13px;border-radius:6px;box-shadow:0 12px 28px -12px rgba(0,0,0,.5);border-left:3px solid var(--primary);max-width:min(380px,calc(100vw - 40px));animation:toastIn .2s ease-out}
+.toast.ok{border-left-color:#35c08e}
+.toast.err{border-left-color:#e25866}
+.toast svg{width:14px;height:14px;flex:none;opacity:.85}
+@keyframes toastIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty svg{width:36px;height:36px;color:#c2ccda;margin-bottom:8px}
+.empty .et{font-size:13px;font-weight:500;color:var(--text)}
+.empty .ed{font-size:11.5px;color:var(--dim);margin-top:4px}
+.empty .eb{margin-top:12px}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1200px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:1080px){
+  .sidebar{width:206px}
+  .page{padding:18px 18px 44px}
+  .meta-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .22s ease;width:246px;box-shadow:20px 0 40px -20px rgba(0,0,0,.4)}
+  .sidebar.open{transform:none}
+  .menu-btn{display:inline-flex}
+  .chart-grid{grid-template-columns:1fr}
+  .demo-chip{display:none}
+  .role-btn .who{display:none}
+  .page-head-actions{width:100%}
+  .filterbar .spacer{display:none}
+  .fab{right:16px;bottom:18px}
+  .modal{margin-top:5vh}
+}
+@media (max-width:620px){
+  .stat-grid{grid-template-columns:1fr}
+  .stat .v{font-size:26px}
+  .page-title{font-size:19px}
+  .login-body{padding:26px 22px 20px}
+  .login-foot{padding:12px 22px}
+  .detail-title{font-size:18px;padding-right:38px}
+  .meta-grid{grid-template-columns:1fr 1fr}
+  .scope-btn{max-width:150px}
+  .chart{height:210px}
+  .tl-item{grid-template-columns:72px 16px 1fr;gap:0 7px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 视图：登录 ===== -->
+<section id="login" class="login-wrap">
+  <div class="login-card">
+    <div class="login-strip"></div>
+    <div class="login-body">
+      <div class="brand">
+        <div class="logo-mark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#cfe0ff" stroke-width="1.6" stroke-linecap="round">
+            <rect x="2.5" y="7" width="19" height="12" rx="3" stroke="#7f9cf5"/>
+            <path d="M7 11.5h6M7 15h9"/>
+            <path d="M6 7 4.4 4.8M18 7l1.6-2.2M6 19l-1.6 2.2M18 19l1.6 2.2" stroke="#5f7fbf"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">BugFlow 工单管理</div>
+          <div class="brand-sub">缺陷跟踪 · 版本协作 · 算法辅助分类</div>
+        </div>
+      </div>
+
+      <div class="lifecycle" aria-label="工单生命周期">
+        <span class="lc-step"><i class="lc-dot"></i>新建</span><i class="lc-line"></i>
+        <span class="lc-step"><i class="lc-dot"></i>处理中</span><i class="lc-line"></i>
+        <span class="lc-step"><i class="lc-dot"></i>待审核</span><i class="lc-line"></i>
+        <span class="lc-step"><i class="lc-dot"></i>复测</span><i class="lc-line"></i>
+        <span class="lc-step"><i class="lc-dot"></i>已关闭</span>
+      </div>
+
+      <form id="login-form" class="login-form" novalidate>
+        <div class="field">
+          <label for="lg-user">用户名<span class="req">*</span></label>
+          <input class="input" id="lg-user" name="username" autocomplete="username" placeholder="请输入用户名" value="linjh">
+        </div>
+        <div class="field">
+          <label for="lg-pass">密码<span class="req">*</span></label>
+          <input class="input" id="lg-pass" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" value="bugflow2026">
+        </div>
+        <div class="login-actions">
+          <label class="check"><input type="checkbox" id="lg-remember">记住密码</label>
+          <span class="demo-role">
+            演示身份
+            <select class="select" id="lg-role" aria-label="演示身份">
+              <option value="tester" selected>测试人员</option>
+              <option value="developer">开发人员</option>
+              <option value="devmanager">开发经理</option>
+              <option value="pm">项目经理</option>
+              <option value="admin">管理员</option>
+            </select>
+          </span>
+        </div>
+        <p class="form-error" id="lg-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-login">登录系统</button>
+        <p class="login-hint">生产环境使用 JWT 认证，无验证码、无注册入口。原型中的“演示身份”仅用于体验不同角色的权限与操作矩阵。</p>
+      </form>
+    </div>
+    <div class="login-foot">
+      <span>© 2026 BugFlow · 内部缺陷跟踪系统</span>
+      <span>v1.0 原型</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 应用骨架 ===== -->
+<div id="app" class="shell" hidden>
+  <aside id="sidebar" class="sidebar"></aside>
+  <div class="main">
+    <header id="topbar" class="topbar"></header>
+    <main id="page" class="page"></main>
+  </div>
+</div>
+
+<div id="modal-root" class="modal-root" aria-hidden="true"></div>
+<div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+<script src="https://fastly.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script>
+/* ============================================================
+   数据与状态
+   ============================================================ */
+const ROLES = {
+  tester:      {label:'测试人员', desc:'提交缺陷、复测关闭'},
+  developer:   {label:'开发人员', desc:'接受工单、修复提交'},
+  devmanager:  {label:'开发经理', desc:'审核修复结果'},
+  pm:          {label:'项目经理', desc:'项目与版本、团队管理'},
+  admin:       {label:'管理员', desc:'全部权限与用户管理'}
+};
+const STATUS = {
+  '新建':   {key:'new', cls:'s-new'},
+  '处理中': {key:'processing', cls:'s-processing'},
+  '待审核': {key:'review', cls:'s-review'},
+  '复测':   {key:'retest', cls:'s-retest'},
+  '已关闭': {key:'closed', cls:'s-closed'}
+};
+const STATUS_ORDER = ['新建','处理中','待审核','复测','已关闭'];
+const PRIORITY = {
+  '紧急':{cls:'pri-urgent'}, '高':{cls:'pri-high'}, '中':{cls:'pri-medium'}, '低':{cls:'pri-low'}
+};
+
+const USERS = [
+  {id:'u1', username:'linjh', name:'林嘉禾', role:'tester',     email:'linjh@bugflow.cn', phone:'138****2043', active:true, created:'2026-03-11'},
+  {id:'u2', username:'chenyr', name:'陈亦然', role:'developer',  email:'chenyr@bugflow.cn', phone:'137****5518', active:true, created:'2026-03-18'},
+  {id:'u3', username:'zhoum',  name:'周珉',   role:'developer',  email:'zhoum@bugflow.cn', phone:'135****9021', active:true, created:'2026-04-02'},
+  {id:'u4', username:'zhaoqm', name:'赵启明', role:'devmanager', email:'zhaoqm@bugflow.cn', phone:'139****3374', active:true, created:'2026-03-24'},
+  {id:'u5', username:'shenshn',name:'沈书宁', role:'pm',         email:'shenshn@bugflow.cn', phone:'186****7710', active:true, created:'2026-02-19'},
+  {id:'u6', username:'gaowei', name:'高维',   role:'admin',      email:'gaowei@bugflow.cn', phone:'188****1162', active:true, created:'2026-01-08'},
+  {id:'u7', username:'suxiao', name:'苏晓',   role:'tester',     email:'suxiao@bugflow.cn', phone:'150****4483', active:true, created:'2026-05-06'},
+  {id:'u8', username:'hesy',   name:'何思远', role:'developer',  email:'hesy@bugflow.cn', phone:'152****2298', active:false, created:'2026-06-15'},
+  {id:'u9', username:'qinyu',  name:'秦屿',   role:'pm',         email:'qinyu@bugflow.cn', phone:'133****6641', active:true, created:'2026-07-03'},
+  {id:'u10',username:'yangln', name:'杨乐宁', role:'tester',     email:'yangln@bugflow.cn', phone:'156****8802', active:true, created:'2026-08-12'}
+];
+const ROLE_USER = {tester:'u1', developer:'u2', devmanager:'u4', pm:'u5', admin:'u6'};
+
+const PROJECTS = [
+  {id:'P1', name:'星链订单中心', desc:'覆盖下单、支付回调、履约与售后全链路的核心交易服务', pm:'沈书宁', created:'2026-04-08'},
+  {id:'P2', name:'客户数据平台', desc:'客户主数据、标签计算与人群圈选平台', pm:'沈书宁', created:'2026-05-21'},
+  {id:'P3', name:'移动交易 App', desc:'iOS / Android 双端交易客户端与小程序容器', pm:'秦屿', created:'2026-07-16'}
+];
+
+const TEAMS = [
+  {id:'T1', name:'订单核心组', desc:'订单域后端与业务测试', created:'2026-05-20', members:[
+    {userId:'u2', role:'developer'},{userId:'u3', role:'developer'},{userId:'u4', role:'devmanager'},
+    {userId:'u1', role:'tester'},{userId:'u7', role:'tester'},{userId:'u5', role:'pm'}]},
+  {id:'T2', name:'数据平台组', desc:'数据开发、算法与质量保障', created:'2026-06-02', members:[
+    {userId:'u3', role:'developer'},{userId:'u8', role:'developer'},{userId:'u4', role:'devmanager'},
+    {userId:'u10', role:'tester'},{userId:'u9', role:'pm'}]},
+  {id:'T3', name:'移动端小组', desc:'双端客户端研发与兼容性测试', created:'2026-08-11', members:[
+    {userId:'u2', role:'developer'},{userId:'u10', role:'tester'},{userId:'u9', role:'pm'}]}
+];
+
+const VERSIONS = [
+  {id:'P1-V2.5', projectId:'P1', name:'v2.5', desc:'大促稳定性改造：异步化下单与库存预占', created:'2026-11-18', teamId:'T1'},
+  {id:'P1-V2.4', projectId:'P1', name:'v2.4', desc:'售后链路重构与优惠券叠加规则', created:'2026-10-09', teamId:'T1'},
+  {id:'P1-V2.3', projectId:'P1', name:'v2.3', desc:'订单导出与批量退款能力', created:'2026-08-27', teamId:'T1'},
+  {id:'P2-V1.2', projectId:'P2', name:'v1.2', desc:'标签计算任务调度升级', created:'2026-11-05', teamId:'T2'},
+  {id:'P2-V1.1', projectId:'P2', name:'v1.1', desc:'客户主数据合并规则', created:'2026-09-14', teamId:'T2'},
+  {id:'P3-V3.0', projectId:'P3', name:'v3.0', desc:'首页改版与支付链路加固', created:'2026-11-22', teamId:'T3'}
+];
+
+/* 工单种子：标题 / 描述 / 推荐分类 / 默认优先级 */
+const SEEDS = [
+  {t:'订单列表导出偶发失败', p:'高', c:'接口异常', d:'运营在订单列表选择“导出全部”时，数据量超过 5000 条会返回 502，页面提示“网络异常”。同一账号重复操作 3 次约复现 1 次，小批量导出正常。'},
+  {t:'支付回调重复触发导致重复发货', p:'紧急', c:'接口异常', d:'支付网关在超时重试时重复回调，订单服务未做幂等校验，同一订单生成两条发货指令。已在预发环境复现两次。'},
+  {t:'移动端首页骨架屏闪烁', p:'中', c:'UI Bug', d:'冷启动进入首页时，骨架屏与真实内容交替闪现两次，低端安卓机型更明显，影响首屏观感。'},
+  {t:'优惠券叠加后金额精度丢失', p:'高', c:'数据问题', d:'同时使用满减券与折扣券时，结算金额出现 0.01 元偏差，后端使用 float 计算导致精度丢失。'},
+  {t:'用户头像上传后裁剪区域偏移', p:'低', c:'UI Bug', d:'上传 1:1 以外比例图片时，裁剪框与预览图偏移约 12px，保存后头像被裁掉一侧。'},
+  {t:'订单详情页状态标签显示英文', p:'低', c:'UI Bug', d:'售后单详情页状态直接渲染后端枚举值 REFUND_AUDITING，未做中文字典映射。'},
+  {t:'批量退款审核超时无提示', p:'中', c:'性能问题', d:'一次提交 200 条退款审核，接口 30s 超时后前端仅提示“提交失败”，实际后台仍在执行，造成重复提交。'},
+  {t:'搜索关键词含空格时结果为空', p:'中', c:'接口异常', d:'搜索“无线 耳机”这类含空格关键词时，分词后条件为 AND，结果为空；去掉空格可正常返回。'},
+  {t:'消息中心未读数不随已读清除', p:'低', c:'数据问题', d:'进入消息中心阅读全部消息后，顶部未读角标仍显示 3，刷新页面后才消失。'},
+  {t:'库存扣减在高并发下出现负值', p:'紧急', c:'数据问题', d:'压测 200 并发下单同一 SKU，库存字段出现 -2。当前扣减逻辑为先查后减，缺少行锁与乐观锁。'},
+  {t:'报表导出文件名乱码', p:'低', c:'兼容性', d:'Chrome 下载中文文件名正常，Safari 下文件名变成 %E6%8A%A5%E5%81%8F 形式，未做 encodeURIComponent 处理。'},
+  {t:'登录后页面短暂白屏', p:'中', c:'性能问题', d:'登录成功跳转后约 1.2s 白屏，路由守卫重复拉取用户信息与菜单，首屏资源串行加载。'},
+  {t:'地址簿新增地址默认值错误', p:'中', c:'UI Bug', d:'新增收货地址时默认勾选“设为默认”，但用户未修改任何字段直接保存，导致旧默认地址被覆盖。'},
+  {t:'发票申请重复提交', p:'高', c:'接口异常', d:'发票申请按钮未做防抖，连续点击两次生成两条开票申请，财务侧出现重复工单。'},
+  {t:'商品规格切换图片未刷新', p:'中', c:'UI Bug', d:'切换颜色规格后主图仍为上一规格，需再次点击缩略图才刷新，图片缓存 key 未包含规格 ID。'},
+  {t:'售后工单附件超过 10MB 上传失败', p:'中', c:'接口异常', d:'上传 12MB 的售后凭证视频时进度条到 100% 后报“上传失败”，网关与后端限制不一致。'},
+  {t:'数据看板日期筛选跨月异常', p:'高', c:'数据问题', d:'选择 11-25 至 12-02 区间时，卡片只统计了 12 月数据，后端按月分表查询未合并结果。'},
+  {t:'权限变更后缓存未刷新', p:'高', c:'权限问题', d:'管理员调整成员角色后，该成员仍能访问旧权限页面，JWT 内角色信息缓存 2 小时未失效。'},
+  {t:'短信验证码 60 秒内可重复发送', p:'中', c:'接口异常', d:'前端倒计时失效后手动刷新页面可再次发送，服务端缺少手机号维度的发送频率限制。'},
+  {t:'后台菜单在 1366 宽度下折行错位', p:'低', c:'兼容性', d:'1366×768 分辨率下侧边菜单文字折行，图标与文字错位，最小宽度断点设置不合理。'}
+];
+
+const ISSUES = [];
+let seqCounter = {};
+function pad4(n){ return String(n).padStart(4,'0'); }
+function nowStr(offsetDays, hour, minute){
+  const base = new Date(2026, 11, 2, 12, 0, 0);
+  const d = new Date(base.getTime() - offsetDays*86400000);
+  d.setHours(hour, minute, 0, 0);
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function seqOf(projectId, versionId){
+  const k = projectId+'-'+versionId;
+  seqCounter[k] = (seqCounter[k]||100) + 1;
+  return 'BUG-'+projectId+'-'+versionId.replace(projectId+'-','')+'-'+pad4(seqCounter[k]);
+}
+const STATUS_OWNER = {'新建':'u2','处理中':'u2','待审核':'u4','复测':'u1','已关闭':'u2'};
+function addIssue(o){
+  const ver = VERSIONS.find(v=>v.id===o.versionId);
+  const creator = o.creator || 'u1';
+  const assignee = o.assignee || STATUS_OWNER[o.status];
+  const id = o.id || ('i'+ (ISSUES.length+1));
+  const no = seqOf(o.projectId, o.versionId);
+  const issue = {
+    id, no, projectId:o.projectId, versionId:o.versionId,
+    title:o.title, desc:o.desc, status:o.status, priority:o.priority || '中',
+    category:o.category || '', creator, assignee,
+    createdAt:o.createdAt, favorite:!!o.favorite, logs:[]
+  };
+  issue.logs.push({time:issue.createdAt, actor:creator, text:'创建了工单', from:'', to:'新建', note:''});
+  buildLogs(issue, o.logDepth===undefined?2:o.logDepth);
+  ISSUES.push(issue);
+  return issue;
+}
+function buildLogs(issue, depth){
+  const chain = ['新建','处理中','待审核','复测','已关闭'];
+  const idx = chain.indexOf(issue.status);
+  let t = new Date(issue.createdAt.replace(/-/g,'/')).getTime();
+  for(let i=1;i<=Math.min(idx,depth);i++){
+    t += (10+i*7)*3600000;
+    const d = new Date(t);
+    const p = n=>String(n).padStart(2,'0');
+    const time = d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+    const labels = {1:'接受工单，开始处理',2:'修复完成，提交审核',3:'审核通过，转测试复测',4:'复测通过，关闭工单'};
+    const from = chain[i-1], to = chain[i];
+    issue.logs.push({time, actor:to==='待审核'?'u2':to==='复测'?'u4':to==='已关闭'?'u1':issue.assignee, text:labels[i], from, to, note:i===2?'已补充修复说明与自测记录':''});
+  }
+}
+
+/* 当前版本：22 条，覆盖全部状态，便于分页与看板 */
+const CUR_STATUS = ['新建','处理中','待审核','复测','已关闭','新建','处理中','处理中','待审核','复测','已关闭','新建','处理中','待审核','复测','已关闭','新建','处理中','处理中','已关闭','新建','复测'];
+const CUR_PRI = ['高','紧急','中','高','低','低','中','中','低','紧急','低','中','中','高','中','中','高','高','中','低','中','中'];
+for(let i=0;i<22;i++){
+  const s = SEEDS[i % SEEDS.length];
+  const suffix = i>=20 ? '（回归）' : '';
+  addIssue({
+    projectId:'P1', versionId:'P1-V2.5',
+    title:s.t+suffix, desc:s.d, category:s.c,
+    status:CUR_STATUS[i], priority:i<SEEDS.length?s.p:CUR_PRI[i],
+    creator: i%3===0?'u7':'u1',
+    assignee: CUR_STATUS[i]==='复测' ? (i%2?'u1':'u7') : (CUR_STATUS[i]==='待审核'?'u4': (i%2?'u2':'u3')),
+    createdAt: nowStr(i%7, 9+(i%8), (i*7)%60),
+    favorite: i%5===0,
+    logDepth: CUR_STATUS[i]==='已关闭'?4:CUR_STATUS[i]==='复测'?3:CUR_STATUS[i]==='待审核'?2:CUR_STATUS[i]==='处理中'?1:0
+  });
+}
+/* 其他版本 */
+for(let i=0;i<8;i++){
+  const s = SEEDS[(i+4)%SEEDS.length];
+  addIssue({projectId:'P1', versionId:'P1-V2.4', title:s.t, desc:s.d, category:s.c,
+    status:['已关闭','已关闭','复测','处理中','新建','待审核','已关闭','处理中'][i],
+    priority:['中','高','低','中','中','紧急','低','高'][i],
+    createdAt:nowStr(9+i, 10+i, 12), favorite:i===2,
+    logDepth:[4,4,3,1,0,2,4,1][i]});
+}
+for(let i=0;i<3;i++){
+  const s = SEEDS[(i+10)%SEEDS.length];
+  addIssue({projectId:'P1', versionId:'P1-V2.3', title:s.t, desc:s.d, category:s.c,
+    status:['已关闭','已关闭','已关闭'][i], priority:'中', createdAt:nowStr(20+i,11,20), logDepth:4});
+}
+for(let i=0;i<6;i++){
+  const s = SEEDS[(i+12)%SEEDS.length];
+  addIssue({projectId:'P2', versionId:'P2-V1.2', title:s.t, desc:s.d, category:s.c,
+    status:['处理中','新建','待审核','复测','已关闭','处理中'][i],
+    priority:['中','高','低','中','中','高'][i],
+    creator:i%2?'u10':'u1', assignee:i%2?'u3':'u8',
+    createdAt:nowStr(i+1, 13+i, 5), logDepth:[1,0,2,3,4,1][i]});
+}
+for(let i=0;i<3;i++){
+  addIssue({projectId:'P3', versionId:'P3-V3.0', title:SEEDS[(i+2)%SEEDS.length].t, desc:SEEDS[(i+2)%SEEDS.length].d,
+    category:SEEDS[(i+2)%SEEDS.length].c, status:['新建','处理中','已关闭'][i],
+    priority:['高','中','低'][i], creator:'u10', assignee:i===0?'u2':'u2',
+    createdAt:nowStr(i*2, 15, 30), logDepth:[0,1,4][i]});
+}
+
+/* 会话状态 */
+const S = {
+  user:null, role:'tester',
+  view:'issues',
+  projectId:'P1', versionId:'P1-V2.5',
+  filterStatus:'', filterPriority:'', quick:'all', page:1,
+  issueId:null, projectDetailId:null, teamDetailId:null,
+  projectSearch:'', modalOn:false, pending:null, focusId:null
+};
+
+/* ============================================================
+   工具
+   ============================================================ */
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const userById = id => USERS.find(u=>u.id===id);
+const userName = id => (userById(id)||{name:'未指派'}).name;
+const roleLabel = r => (ROLES[r]||{label:r}).label;
+const roleOfUser = id => (userById(id)||{}).role;
+const projectById = id => PROJECTS.find(p=>p.id===id);
+const versionById = id => VERSIONS.find(v=>v.id===id);
+const versionsOf = pid => VERSIONS.filter(v=>v.projectId===pid).sort((a,b)=>b.created.localeCompare(a.created));
+const issuesOf = (pid,vid) => ISSUES.filter(i=>i.projectId===pid && (!vid || i.versionId===vid));
+const initials = name => name.slice(-2);
+const can = {
+  project: r => r==='pm'||r==='admin',
+  team: r => r==='pm'||r==='admin',
+  user: r => r==='admin',
+  createIssue: r => r==='tester'
+};
+const todayStr = '2026-12-02';
+
+function toast(msg, type){
+  const root = $('#toast-root');
+  const el = document.createElement('div');
+  el.className = 'toast '+(type||'');
+  const icon = type==='err'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>'
+    : type==='ok'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>';
+  el.innerHTML = icon + '<span>'+esc(msg)+'</span>';
+  root.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .2s'; setTimeout(()=>el.remove(),220); }, 2600);
+}
+
+/* ============================================================
+   弹窗系统
+   ============================================================ */
+function openModal(opts){
+  const root = $('#modal-root');
+  root.classList.add('open');
+  root.setAttribute('aria-hidden','false');
+  root.innerHTML = `<div class="modal-mask" data-act="modal-mask"></div>
+    <div class="modal ${opts.wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(opts.title)}" style="${opts.width?'width:min('+opts.width+'px,calc(100vw - 32px))':''}">
+      <div class="modal-head">
+        <div><div class="modal-title">${esc(opts.title)}</div>${opts.sub?`<div class="modal-sub">${esc(opts.sub)}</div>`:''}</div>
+        <button class="modal-x" data-act="modal-close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">${opts.body||''}</div>
+      ${opts.foot!==false?`<div class="modal-foot">${opts.foot||''}</div>`:''}
+    </div>`;
+  S.modalOn = true;
+  if(opts.after) setTimeout(opts.after, 0);
+}
+function closeModal(){
+  const root = $('#modal-root');
+  root.classList.remove('open');
+  root.setAttribute('aria-hidden','true');
+  root.innerHTML = '';
+  S.modalOn = false;
+  S.pending = null;
+}
+function confirmDialog(title, htmlBody, okText, onOk, danger){
+  openModal({
+    title,
+    body: htmlBody,
+    foot: `<div class="left">此操作会写入工单操作日志</div>
+      <button class="btn btn-ghost" data-act="modal-close">取消</button>
+      <button class="btn ${danger?'btn-danger':'btn-primary'}" data-act="confirm-ok">${esc(okText)}</button>`
+  });
+  S.pending = {onOk};
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && S.modalOn) closeModal(); });
+
+/* ============================================================
+   登录与会话
+   ============================================================ */
+const LS_LOGIN = 'bugflow.login';
+const LS_SCOPE = 'bugflow.scope';
+
+function readLogin(){
+  try{ return JSON.parse(localStorage.getItem(LS_LOGIN)||'null'); }catch(e){ return null; }
+}
+function fillRemember(){
+  const saved = readLogin();
+  if(saved && saved.username){
+    $('#lg-user').value = saved.username;
+    $('#lg-pass').value = saved.password || '';
+    $('#lg-remember').checked = true;
+    if(saved.role) $('#lg-role').value = saved.role;
+  }
+}
+$('#login-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const username = $('#lg-user').value.trim();
+  const password = $('#lg-pass').value;
+  const role = $('#lg-role').value;
+  const err = $('#lg-error');
+  if(!username){ err.textContent = '请输入用户名'; $('#lg-user').focus(); return; }
+  if(!password){ err.textContent = '请输入密码'; $('#lg-pass').focus(); return; }
+  const rep = userById(ROLE_USER[role]);
+  if(rep && !rep.active){ err.textContent = '该账号已被禁用，请联系管理员'; return; }
+  err.textContent = '';
+  if($('#lg-remember').checked){
+    try{ localStorage.setItem(LS_LOGIN, JSON.stringify({username, password, role})); }catch(e){}
+  } else {
+    try{ localStorage.removeItem(LS_LOGIN); }catch(e){}
+  }
+  loginAs(role, username);
+});
+$('#lg-role').addEventListener('change', e=>{
+  const u = userById(ROLE_USER[e.target.value]);
+  if(u) $('#lg-user').value = u.username;
+});
+
+function loginAs(role, username){
+  const uid = ROLE_USER[role];
+  S.role = role;
+  S.user = userById(uid);
+  const saved = (()=>{ try{ return JSON.parse(localStorage.getItem(LS_SCOPE)||'null'); }catch(e){ return null; }})();
+  if(saved && projectById(saved.projectId) && versionById(saved.versionId)){
+    S.projectId = saved.projectId; S.versionId = saved.versionId;
+  } else {
+    S.projectId = 'P1'; S.versionId = 'P1-V2.5';
+  }
+  $('#login').hidden = true;
+  $('#app').hidden = false;
+  S.view = 'issues'; S.page = 1; S.filterStatus=''; S.filterPriority=''; S.quick='all';
+  renderChrome();
+  renderPage();
+  openScopeModal(true);
+}
+
+function logout(){
+  $('#app').hidden = true;
+  $('#login').hidden = false;
+  S.user = null;
+  fillRemember();
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   应用外壳
+   ============================================================ */
+function navItems(){
+  const items = [
+    {key:'issues', label:'工单管理', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>', show:true},
+    {key:'dashboard', label:'数据看板', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>', show:true},
+    {key:'projects', label:'项目管理', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>', show:can.project(S.role)},
+    {key:'teams', label:'团队管理', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 6.5a3 3 0 0 1 0 5M17.5 19c0-2-.8-3.6-2.4-4.4"/></svg>', show:can.team(S.role)},
+    {key:'users', label:'用户管理', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="2.4"/><path d="M8 17c0-2 1.8-3 4-3s4 1 4 3"/></svg>', show:can.user(S.role)}
+  ];
+  return items.filter(i=>i.show);
+}
+function pendingCount(){
+  return ISSUES.filter(i=>i.projectId===S.projectId && (i.status==='新建'||i.status==='处理中')).length;
+}
+function renderChrome(){
+  const u = S.user;
+  $('#sidebar').innerHTML = `
+    <div class="sb-brand">
+      <div class="sb-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fa9e8" stroke-width="1.8"><rect x="3" y="7" width="18" height="12" rx="3"/><path d="M7.5 11.5h6M7.5 15h9"/></svg></div>
+      <div><div class="sb-name">BugFlow</div><div class="sb-tag">ISSUE TRACKING</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-group">工作台</div>
+      ${navItems().map(it=>{
+        const badge = it.key==='issues' ? `<span class="nav-badge ${pendingCount()>8?'hot':''}">${pendingCount()}</span>` : '';
+        return `<div class="nav-item ${S.view===it.key||(S.view==='issue-detail'&&it.key==='issues')||(S.view==='project-detail'&&it.key==='projects')||(S.view==='team-detail'&&it.key==='teams')?'active':''}" data-act="nav" data-key="${it.key}" role="button" tabindex="0">
+          ${it.icon}<span>${it.label}</span>${badge}</div>`;
+      }).join('')}
+      <div class="sb-group">当前范围</div>
+      <div style="padding:2px 10px 0">
+        <div style="font-size:11px;color:#7c8fa8">项目</div>
+        <div style="font-size:12.5px;color:#dbe6f6;margin-top:2px">${esc(projectById(S.projectId).name)}</div>
+        <div style="font-size:11px;color:#7c8fa8;margin-top:8px">版本</div>
+        <div style="font-size:12.5px;color:#dbe6f6;margin-top:2px">${versionById(S.versionId)?esc(versionById(S.versionId).name):'未选择版本'} · ${issuesOf(S.projectId,S.versionId).length} 条工单</div>
+      </div>
+    </nav>
+    <div class="sb-foot">
+      <div class="avatar">${esc(initials(u.name))}</div>
+      <div class="sb-user"><div class="sb-user-name">${esc(u.name)}</div><div class="sb-user-role">${roleLabel(S.role)} · ${esc(u.username)}</div></div>
+      <button class="icon-btn" data-act="logout" title="退出登录" aria-label="退出登录" style="color:#8497af">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3M15 8l4 4-4 4M19 12H9"/></svg>
+      </button>
+    </div>`;
+
+  $('#topbar').innerHTML = `
+    <button class="menu-btn" data-act="toggle-sidebar" aria-label="展开菜单">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <div class="crumbs">
+      <button class="scope-btn" data-act="open-scope" title="切换项目与版本">
+        <i class="dot"></i><span class="nm">${esc(projectById(S.projectId).name)}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <span class="crumb-sep">/</span>
+      <button class="scope-btn" data-act="open-scope" title="切换项目与版本">
+        <span class="nm">${versionById(S.versionId)?esc(versionById(S.versionId).name):'未选择版本'}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="top-actions">
+      <span class="demo-chip">原型 · 演示数据</span>
+      <span class="top-divider"></span>
+      <button class="role-btn" data-act="open-role" title="切换演示身份">
+        <span class="avatar">${esc(initials(u.name))}</span>
+        <span class="who"><b>${esc(u.name)}</b><span>${roleLabel(S.role)}</span></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>`;
+  document.body.classList.remove('modal-open');
+}
+
+function normalizeScope(){
+  if(!projectById(S.projectId)) S.projectId = 'P1';
+  const vs = versionsOf(S.projectId);
+  const cur = versionById(S.versionId);
+  if(!vs.length){ S.versionId = ''; return; }
+  if(!cur || cur.projectId !== S.projectId) S.versionId = vs[0].id;
+}
+function noScopePage(title, desc){
+  return `<div class="page-head"><div><h1 class="page-title">${esc(title)}</h1><p class="page-desc">${esc(desc)}</p></div></div>
+  <div class="card">${emptyState('该项目还没有版本','先在项目管理中创建版本，再回到这里处理工单',
+    can.project(S.role)?'<button class="btn btn-primary btn-sm" data-act="go-project">去项目管理</button>':'')}</div>`;
+}
+function renderPage(){
+  normalizeScope();
+  const page = $('#page');
+  if(S.view==='issues') page.innerHTML = viewIssues();
+  else if(S.view==='issue-detail') page.innerHTML = viewIssueDetail();
+  else if(S.view==='dashboard') page.innerHTML = viewDashboard();
+  else if(S.view==='projects') page.innerHTML = viewProjects();
+  else if(S.view==='project-detail') page.innerHTML = viewProjectDetail();
+  else if(S.view==='teams') page.innerHTML = viewTeams();
+  else if(S.view==='team-detail') page.innerHTML = viewTeamDetail();
+  else if(S.view==='users') page.innerHTML = viewUsers();
+  renderChrome();
+  if(S.focusId){
+    const el = document.getElementById(S.focusId);
+    if(el){ el.focus(); const v = el.value; el.setSelectionRange(v.length, v.length); }
+    S.focusId = null;
+  }
+  if(S.view==='dashboard') mountCharts();
+}
+function setView(v, patch){
+  S.view = v; Object.assign(S, patch||{});
+  renderPage();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============================================================
+   视图：工单管理
+   ============================================================ */
+function starSvg(on){
+  return `<svg viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.4l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.7l6-.8z"/></svg>`;
+}
+function filteredIssues(){
+  let list = issuesOf(S.projectId, S.versionId);
+  if(S.filterStatus) list = list.filter(i=>i.status===S.filterStatus);
+  if(S.filterPriority) list = list.filter(i=>i.priority===S.filterPriority);
+  if(S.quick==='mine') list = list.filter(i=>i.assignee===S.user.id);
+  if(S.quick==='created') list = list.filter(i=>i.creator===S.user.id);
+  if(S.quick==='fav') list = list.filter(i=>i.favorite);
+  return list.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+}
+function viewIssues(){
+  if(!versionById(S.versionId)) return noScopePage('工单管理','该项目还没有版本，无法查看与提交工单');
+  const all = issuesOf(S.projectId, S.versionId);
+  const list = filteredIssues();
+  const per = 20, pages = Math.max(1, Math.ceil(list.length/per));
+  if(S.page>pages) S.page = pages;
+  const rows = list.slice((S.page-1)*per, S.page*per);
+  const scope = versionById(S.versionId);
+  const quickCount = {
+    all: all.length,
+    mine: all.filter(i=>i.assignee===S.user.id).length,
+    created: all.filter(i=>i.creator===S.user.id).length,
+    fav: all.filter(i=>i.favorite).length
+  };
+  return `
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">工单管理</h1>
+      <p class="page-desc">${esc(projectById(S.projectId).name)} · ${esc(scope.name)}　${esc(scope.desc)}</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="result-meta">当前范围 ${all.length} 条</span>
+      ${can.createIssue(S.role)?`<button class="btn btn-primary" data-act="new-issue"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>新建工单</button>`:''}
+    </div>
+  </div>
+
+  <div class="filterbar">
+    <label class="f-lite">状态</label>
+    <select class="select" data-change="filter-status" aria-label="状态筛选">
+      <option value="">全部状态</option>
+      ${STATUS_ORDER.map(s=>`<option value="${s}" ${S.filterStatus===s?'selected':''}>${s}</option>`).join('')}
+    </select>
+    <label class="f-lite">优先级</label>
+    <select class="select" data-change="filter-priority" aria-label="优先级筛选">
+      <option value="">全部优先级</option>
+      ${Object.keys(PRIORITY).map(p=>`<option value="${p}" ${S.filterPriority===p?'selected':''}>${p}</option>`).join('')}
+    </select>
+    <span style="width:6px"></span>
+    <div class="tabs" role="tablist">
+      ${[['all','全部'],['mine','指派给我'],['created','我创建的'],['fav','我收藏的']].map(([k,l])=>
+        `<button class="tab ${S.quick===k?'active':''}" data-act="quick" data-key="${k}" role="tab">${l}<span class="cnt">${quickCount[k]}</span></button>`).join('')}
+    </div>
+    <span class="spacer"></span>
+    ${(S.filterStatus||S.filterPriority)?`<button class="btn btn-subtle btn-sm" data-act="clear-filter">清除筛选</button>`:''}
+  </div>
+
+  <div class="card" style="overflow:hidden">
+    <div class="table-wrap">
+      <table class="tbl">
+        <colgroup>
+          <col style="width:17%"><col style="width:29%"><col style="width:9%"><col style="width:8%">
+          <col style="width:9%"><col style="width:9%"><col style="width:13%"><col style="width:6%">
+        </colgroup>
+        <thead><tr>
+          <th>编号</th><th>标题</th><th>状态</th><th>优先级</th><th>创建人</th><th>指派人</th><th>创建时间</th><th style="text-align:center">收藏</th>
+        </tr></thead>
+        <tbody>
+        ${rows.length? rows.map(i=>`
+          <tr class="clickable" data-act="open-issue" data-id="${i.id}">
+            <td><span class="mono">${esc(i.no)}</span></td>
+            <td><div class="cell-main"><b>${esc(i.title)}</b><span>${esc(i.category||'待分类')} · ${roleLabel(roleOfUser(i.creator))}</span></div></td>
+            <td><span class="pill ${STATUS[i.status].cls}"><i class="pd"></i>${i.status}</span></td>
+            <td><span class="pri ${PRIORITY[i.priority].cls}"><i></i>${i.priority}</span></td>
+            <td>${esc(userName(i.creator))}</td>
+            <td>${i.assignee?esc(userName(i.assignee)):'<span class="muted">未指派</span>'}</td>
+            <td><span class="mono">${esc(i.createdAt)}</span></td>
+            <td style="text-align:center">
+              <button class="star ${i.favorite?'on':''}" data-act="star" data-id="${i.id}" aria-label="${i.favorite?'取消收藏':'收藏'}" title="${i.favorite?'取消收藏':'收藏'}">${starSvg(i.favorite)}</button>
+            </td>
+          </tr>`).join(''):`<tr><td colspan="8">${emptyState('当前筛选条件下没有工单','调整状态或优先级筛选，或者切换项目版本查看')}</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <div class="pager-info">共 ${list.length} 条 · 每页 ${per} 条 · 第 ${S.page} / ${pages} 页</div>
+      <div class="pager-btns">
+        <button class="pg" data-act="page" data-page="${S.page-1}" ${S.page<=1?'disabled':''} aria-label="上一页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        ${Array.from({length:pages},(_,n)=>n+1).slice(0,6).map(n=>`<button class="pg ${n===S.page?'active':''}" data-act="page" data-page="${n}">${n}</button>`).join('')}
+        <button class="pg" data-act="page" data-page="${S.page+1}" ${S.page>=pages?'disabled':''} aria-label="下一页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  ${can.createIssue(S.role)?`<button class="fab" data-act="new-issue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>新建工单</button>`:''}
+  `;
+}
+function emptyState(t, d, btn){
+  return `<div class="empty">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 9h8M8 13h5"/></svg>
+    <div class="et">${esc(t)}</div>${d?`<div class="ed">${esc(d)}</div>`:''}${btn||''}</div>`;
+}
+
+/* ============================================================
+   项目版本选择弹窗
+   ============================================================ */
+function openScopeModal(first){
+  const projects = PROJECTS;
+  const vers = versionsOf(S.projectId);
+  openModal({
+    title: first ? '选择项目与版本' : '切换项目与版本',
+    sub: first ? '登录成功，请选择本次要处理的项目和版本' : '选择后会刷新工单列表与看板数据',
+    body: `
+      <div class="field">
+        <label>项目</label>
+        <select class="select" id="scope-project" data-change="scope-project">
+          ${projects.map(p=>`<option value="${p.id}" ${p.id===S.projectId?'selected':''}>${esc(p.name)} · 项目经理 ${esc(p.pm)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:8px">
+        <label>版本</label>
+        <select class="select" id="scope-version">
+          ${vers.map(v=>`<option value="${v.id}" ${v.id===S.versionId?'selected':''}>${esc(v.name)} · ${esc(v.desc)}</option>`).join('')}
+        </select>
+      </div>
+      <p style="font-size:11px;color:var(--dim);line-height:1.7">最近的组合会记录在本机浏览器中，下次登录自动填充。若没有可选项目，请联系项目经理加入团队。</p>`,
+    foot: `<div class="left">当前身份：${roleLabel(S.role)}</div>
+      <button class="btn btn-primary" data-act="apply-scope">确定，进入工单</button>`
+  });
+}
+function applyScope(){
+  const pid = $('#scope-project').value;
+  const vid = $('#scope-version').value;
+  if(!vid){ toast('该项目下还没有版本', 'err'); return; }
+  S.projectId = pid; S.versionId = vid; S.page = 1;
+  S.filterStatus=''; S.filterPriority=''; S.quick='all';
+  try{ localStorage.setItem(LS_SCOPE, JSON.stringify({projectId:pid, versionId:vid})); }catch(e){}
+  closeModal();
+  S.view = 'issues';
+  renderPage();
+  toast('已切换到 '+projectById(pid).name+' · '+versionById(vid).name, 'ok');
+}
+
+/* ============================================================
+   新建工单：查重 + 分类
+   ============================================================ */
+function issueModalBody(){
+  return `
+    <div class="warn-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16h.01"/></svg>
+      <span>提交后会先调用查重算法，相似度 ≥ 80% 时需确认才可提交；创建成功后异步调用分类算法自动标注分类。</span>
+    </div>
+    <div class="field"><label>标题<span class="req">*</span></label>
+      <input class="input" id="ni-title" placeholder="用一句话描述现象，例如：订单列表导出偶发失败" maxlength="80"></div>
+    <p class="dup-demo-hint">查重演示：输入 <code>订单列表导出偶发失败</code> 可命中当前版本已有工单。</p>
+    <div class="field"><label>描述<span class="req">*</span></label>
+      <textarea class="textarea" id="ni-desc" placeholder="复现步骤、预期结果、实际结果、环境信息…"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="field"><label>优先级</label>
+        <select class="select" id="ni-priority">${Object.keys(PRIORITY).map(p=>`<option ${p==='中'?'selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="field"><label>分类（可稍后由算法推荐）</label>
+        <select class="select" id="ni-category">
+          <option value="">待算法推荐</option>
+          ${['UI Bug','接口异常','数据问题','性能问题','权限问题','兼容性'].map(c=>`<option>${c}</option>`).join('')}
+        </select></div>
+    </div>
+    <div class="mini-meta"><span>项目 ${esc(projectById(S.projectId).name)}</span><span>版本 ${esc(versionById(S.versionId).name)}</span><span>创建人 ${esc(S.user.name)}</span></div>
+    <p class="form-error" id="ni-error" style="margin-top:10px"></p>`;
+}
+function openNewIssue(){
+  openModal({
+    title:'新建工单',
+    sub:'测试人员提交缺陷，进入当前项目版本的处理队列',
+    body: issueModalBody(),
+    foot:`<div class="left">工单编号会自动生成：BUG-P{项目}-V{版本}-{序号}</div>
+      <button class="btn btn-ghost" data-act="modal-close">取消</button>
+      <button class="btn btn-primary" data-act="submit-new-issue">提交并查重</button>`
+  });
+  setTimeout(()=>$('#ni-title') && $('#ni-title').focus(), 30);
+}
+function lcsRatio(a,b){
+  const n=a.length,m=b.length;
+  const dp=new Array(m+1).fill(0);
+  for(let i=1;i<=n;i++){
+    let prev=0;
+    for(let j=1;j<=m;j++){
+      const tmp=dp[j];
+      dp[j]= a[i-1]===b[j-1] ? prev+1 : Math.max(dp[j],dp[j-1]);
+      prev=tmp;
+    }
+  }
+  return dp[m]/Math.max(n,m,1);
+}
+function bigramSim(a,b){
+  const grams = s => { const set=new Set(); for(let i=0;i<s.length-1;i++) set.add(s.slice(i,i+2)); return set; };
+  const ga=grams(a),gb=grams(b);
+  if(!ga.size||!gb.size) return 0;
+  let inter=0; ga.forEach(g=>{ if(gb.has(g)) inter++; });
+  return 2*inter/(ga.size+gb.size);
+}
+function similarity(a,b){
+  return Math.max(lcsRatio(a,b), bigramSim(a,b));
+}
+function submitNewIssue(){
+  const title = $('#ni-title').value.trim();
+  const desc = $('#ni-desc').value.trim();
+  const err = $('#ni-error');
+  if(!title){ err.textContent='请填写标题'; $('#ni-title').focus(); return; }
+  if(!desc){ err.textContent='请填写描述'; $('#ni-desc').focus(); return; }
+  if(desc.length < 8){ err.textContent='描述过短，至少写清复现步骤或现象'; return; }
+  err.textContent='';
+  const pri = $('#ni-priority').value;
+  const cat = $('#ni-category').value;
+  const candidates = issuesOf(S.projectId, S.versionId)
+    .map(i=>({issue:i, score:similarity(title, i.title)}))
+    .filter(x=>x.score>=0.6)
+    .sort((a,b)=>b.score-a.score)
+    .slice(0,4);
+  const dup = candidates.filter(x=>x.score>=0.8);
+  if(dup.length){
+    openModal({
+      title:'发现可能重复的工单',
+      sub:'查重算法返回相似度 ≥ 80%，请确认是否仍然提交',
+      body: `
+        <div class="warn-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16h.01"/></svg>
+        <span>系统在「${esc(versionById(S.versionId).name)}」中找到 ${dup.length} 条高相似工单。重复提交会增加处理成本，建议先查看原工单进展。</span></div>
+        <div class="dup-list">
+          ${candidates.map(x=>`<div class="dup-item">
+            <div class="dt">${esc(x.issue.title)}<span class="dup-score">${Math.round(x.score*100)}%</span></div>
+            <div class="dm"><span>${esc(x.issue.no)}</span><span>${x.issue.status}</span><span>${esc(userName(x.issue.creator))}</span></div>
+          </div>`).join('')}
+        </div>
+        <p style="font-size:11px;color:var(--dim);margin-top:12px">忽略后仍会以新工单提交，查重结果会记入创建日志。</p>`,
+      foot:`<div class="left">相似度计算：标题字面 + 字符序列匹配</div>
+        <button class="btn btn-ghost" data-act="modal-close">取消，返回修改</button>
+        <button class="btn btn-primary" data-act="dup-ignore">忽略并提交</button>`
+    });
+    S.pending = {title, desc, pri, cat, dupCount:dup.length};
+    return;
+  }
+  createIssue({title, desc, pri, cat, dupCount:0});
+}
+function createIssue(p){
+  const issue = addIssue({
+    projectId:S.projectId, versionId:S.versionId,
+    title:p.title, desc:p.desc, status:'新建', priority:p.pri,
+    category:p.cat || '算法标注中', creator:S.user.id,
+    assignee:'u2', createdAt: nowStr(0, 12, 30)
+  });
+  if(p.dupCount){
+    issue.logs.unshift({time: nowStr(0,12,29), actor:S.user.id,
+      text:'提交前查重命中 '+p.dupCount+' 条相似工单，已确认忽略', from:'', to:'新建', note:''});
+  }
+  S.view='issues'; S.page=1; S.quick='all'; S.filterStatus=''; S.filterPriority='';
+  closeModal();
+  renderPage();
+  toast('工单 '+issue.no+' 已创建', 'ok');
+  const pendingId = issue.id;
+  setTimeout(()=>{
+    const target = ISSUES.find(i=>i.id===pendingId);
+    if(!target) return;
+    target.category = classify(target.title+' '+target.desc);
+    if(S.view==='issue-detail' && S.issueId===target.id) renderPage();
+    else if(S.view==='issues') renderPage();
+    toast('分类算法已标注：'+target.category, 'ok');
+  }, 1100);
+}
+function classify(text){
+  if(/登录|页面|样式|标签|图片|菜单|布局|折行|错位|闪烁|偏移/.test(text)) return 'UI Bug';
+  if(/接口|返回 5|502|超时|重复提交|回调|上传失败/.test(text)) return '接口异常';
+  if(/金额|精度|库存|统计|未读|数据|筛选|乱码/.test(text)) return '数据问题';
+  if(/性能|白屏|卡顿|慢|并发/.test(text)) return '性能问题';
+  if(/权限|角色|缓存/.test(text)) return '权限问题';
+  if(/Safari|Chrome|兼容|分辨率/.test(text)) return '兼容性';
+  return '待人工确认';
+}
+
+/* ============================================================
+   工单详情与状态流转
+   ============================================================ */
+function actionsFor(issue, role){
+  const s = issue.status;
+  if(role==='developer' && s==='新建') return [{label:'接受工单', to:'处理中', text:'接受工单，开始处理'}];
+  if(role==='developer' && s==='处理中') return [
+    {label:'修复完成', to:'待审核', text:'修复完成，提交审核'},
+    {label:'标记为非 bug', to:'已关闭', text:'标记为非 bug 并关闭', danger:true}];
+  if(role==='devmanager' && s==='待审核') return [
+    {label:'审核通过', to:'复测', text:'审核通过，转测试复测'},
+    {label:'驳回', to:'处理中', text:'驳回修复，退回处理', danger:true}];
+  if(role==='tester' && s==='复测') return [
+    {label:'复测通过', to:'已关闭', text:'复测通过，关闭工单'},
+    {label:'复测不通过', to:'处理中', text:'复测不通过，退回处理', danger:true}];
+  if((role==='pm'||role==='admin') && s==='已关闭') return [{label:'重新开启', to:'处理中', text:'重新开启工单'}];
+  return [];
+}
+function viewIssueDetail(){
+  const i = ISSUES.find(x=>x.id===S.issueId);
+  if(!i){ S.view='issues'; return viewIssues(); }
+  const acts = actionsFor(i, S.role);
+  const logs = i.logs.slice().sort((a,b)=>b.time.localeCompare(a.time));
+  const v = versionById(i.versionId);
+  return `
+  <button class="back-link" data-act="back-issues"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>返回工单列表</button>
+  <div class="detail-top">
+    <div>
+      <div class="detail-kicker">
+        <span class="mono">${esc(i.no)}</span>
+        <span class="pill ${STATUS[i.status].cls}"><i class="pd"></i>${i.status}</span>
+        <span class="pri ${PRIORITY[i.priority].cls}"><i></i>${i.priority}优先级</span>
+        <span class="muted" style="font-size:11px">${esc(projectById(i.projectId).name)} · ${esc(v.name)}</span>
+      </div>
+      <h1 class="detail-title">${esc(i.title)}</h1>
+      <button class="star detail-star ${i.favorite?'on':''}" data-act="star" data-id="${i.id}" aria-label="收藏">${starSvg(i.favorite)}</button>
+      <div class="meta-grid">
+        <div><div class="meta-k">分类（算法标注）</div><div class="meta-v">${esc(i.category||'待标注')}${i.category==='算法标注中'?'<span class="muted" style="font-size:10px">· 调用中</span>':''}</div></div>
+        <div><div class="meta-k">创建人</div><div class="meta-v"><span class="avatar">${esc(initials(userName(i.creator)))}</span>${esc(userName(i.creator))}</div></div>
+        <div><div class="meta-k">指派人</div><div class="meta-v">${i.assignee?`<span class="avatar">${esc(initials(userName(i.assignee)))}</span>${esc(userName(i.assignee))}`:'<span class="muted">未指派</span>'}</div></div>
+        <div><div class="meta-k">创建时间</div><div class="meta-v mono" style="font-size:11.5px">${esc(i.createdAt)}</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head">问题描述</div>
+    <div class="section-body">
+      <div class="desc-body">${descHtml(i)}</div>
+      <div class="attach-line"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>附件：复现录屏.mp4（8.4 MB）· 控制台日志.txt</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head"><span>操作</span><span class="card-sub">按当前状态与角色显示</span></div>
+    <div class="section-body">
+      ${acts.length?`<div class="action-row">
+        ${acts.map(a=>`<button class="btn ${a.danger?'btn-danger-ghost':'btn-primary'}" data-act="transition" data-id="${i.id}" data-to="${a.to}" data-text="${esc(a.text)}">${esc(a.label)}</button>`).join('')}
+      </div>`:`<div class="state-hint">当前身份（${roleLabel(S.role)}）在「${i.status}」状态下没有可用操作。切换到对应的开发人员 / 开发经理 / 测试人员 / 项目经理视角可以体验完整流转。</div>`}
+      <p class="action-note">每次操作都需要二次确认，确认后写入操作日志并刷新状态。已关闭工单仅项目经理与管理员可重新开启。</p>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-head"><span>操作历史</span><span class="card-sub">${logs.length} 条记录</span></div>
+    <div class="section-body">
+      <div class="timeline">
+        ${logs.map((l,idx)=>{
+          const cls = l.to==='已关闭' ? 'green' : (l.to==='新建'?'gray':'');
+          return `<div class="tl-item">
+            <div class="tl-time">${esc(l.time)}</div>
+            <div class="tl-axis"><span class="tl-line"></span><span class="tl-dot ${cls}"></span></div>
+            <div class="tl-body">
+              <b>${esc(userName(l.actor))}</b><span class="tl-actor">${roleLabel(roleOfUser(l.actor))}</span>
+              <p>${esc(l.text)}${l.from?`：<span class="pill ${STATUS[l.from].cls}" style="height:19px;font-size:10px"><i class="pd"></i>${l.from}</span> → <span class="pill ${STATUS[l.to].cls}" style="height:19px;font-size:10px"><i class="pd"></i>${l.to}</span>`:''}</p>
+              ${l.note?`<div class="tl-quote">${esc(l.note)}</div>`:''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function descHtml(i){
+  const parts = [];
+  parts.push(`<p>${esc(i.desc)}</p>`);
+  parts.push(`<p style="font-size:12px;color:#6b7788;margin-top:14px">复现环境：Chrome 120 / macOS 14.2　·　关联版本 ${esc(versionById(i.versionId).name)}</p>`);
+  return parts.join('');
+}
+function openTransition(issueId, to, text){
+  const i = ISSUES.find(x=>x.id===issueId);
+  confirmDialog('确认执行此操作？', `
+    <p class="confirm-text">即将对工单 <b>${esc(i.no)}</b> 执行 <b>${esc(text)}</b>。</p>
+    <p class="confirm-text" style="margin-top:6px">状态变更：<span class="pill ${STATUS[i.status].cls}"><i class="pd"></i>${i.status}</span>
+      <span style="color:var(--dim);margin:0 6px">→</span><span class="pill ${STATUS[to].cls}"><i class="pd"></i>${to}</span></p>
+    <div class="field" style="margin-top:14px;margin-bottom:0"><label>备注（可选，写入操作日志）</label>
+      <input class="input" id="tr-note" placeholder="例如：已补充自测记录 / 复测环境与开发一致"></textarea></div>`,
+    text, ()=>{
+      const note = ($('#tr-note')&&$('#tr-note').value.trim()) || '';
+      const cur = ISSUES.find(x=>x.id===issueId);
+      const record = {
+        time: nowStr(0, 13, 5),
+        actor: S.user.id,
+        text: text,
+        from: cur.status,
+        to: to,
+        note: note
+      };
+      cur.status = to;
+      if(to==='处理中' && S.role==='developer') cur.assignee = S.user.id;
+      if(to==='已关闭') cur.assignee = cur.assignee;
+      cur.logs.push(record);
+      closeModal();
+      renderPage();
+      toast('状态已更新为「'+to+'」', 'ok');
+    }, /非 bug|驳回|不通过/.test(text));
+}
+
+/* ============================================================
+   事件代理（工单相关）
+   ============================================================ */
+const ACT = {
+  'modal-close': ()=>closeModal(),
+  'modal-mask': ()=>closeModal(),
+  'confirm-ok': ()=>{
+    const p = S.pending; if(p && p.onOk){ p.onOk(); } else closeModal();
+  },
+  'nav': (el)=>{ setView(el.dataset.key, {issueId:null, projectDetailId:null, teamDetailId:null}); if(window.innerWidth<=900) $('#sidebar').classList.remove('open'); },
+  'toggle-sidebar': ()=>$('#sidebar').classList.toggle('open'),
+  'logout': ()=>logout(),
+  'open-scope': ()=>openScopeModal(false),
+  'apply-scope': ()=>applyScope(),
+  'quick': (el)=>{ S.quick = el.dataset.key; S.page = 1; renderPage(); },
+  'page': (el)=>{ const p = Number(el.dataset.page); if(p>0){ S.page = p; renderPage(); } },
+  'star': (el, e)=>{
+    e.stopPropagation();
+    const i = ISSUES.find(x=>x.id===el.dataset.id);
+    if(!i) return;
+    i.favorite = !i.favorite;
+    if(S.view==='issue-detail') renderPage();
+    else renderPage();
+    toast(i.favorite?'已收藏 '+i.no:'已取消收藏', i.favorite?'ok':'');
+  },
+  'open-issue': (el)=>setView('issue-detail',{issueId:el.dataset.id}),
+  'back-issues': ()=>setView('issues',{issueId:null}),
+  'new-issue': ()=>openNewIssue(),
+  'submit-new-issue': ()=>submitNewIssue(),
+  'dup-ignore': ()=>{
+    const p = S.pending;
+    if(!p) return;
+    createIssue(p);
+  },
+  'clear-filter': ()=>{ S.filterStatus=''; S.filterPriority=''; renderPage(); },
+  'transition': (el)=>openTransition(el.dataset.id, el.dataset.to, el.dataset.text),
+  'open-role': ()=>openRoleModal()
+};
+
+function openRoleModal(){
+  openModal({
+    title:'切换演示身份',
+    sub:'原型用身份切换模拟不同角色的菜单权限与操作矩阵，正式环境由 JWT 中的 roles 决定',
+    body:`<div class="role-list">
+      ${Object.keys(ROLES).map(r=>{
+        const u = userById(ROLE_USER[r]);
+        return `<button class="role-opt ${S.role===r?'current':''}" data-act="switch-role" data-role="${r}">
+          <span class="avatar">${esc(initials(u.name))}</span>
+          <span class="ro-main"><span class="ro-name">${ROLES[r].label} · ${esc(u.name)}</span>
+            <span class="ro-desc">${ROLES[r].desc}</span></span>
+          ${S.role===r?'<span class="ro-cur">当前</span>':''}
+        </button>`;
+      }).join('')}
+    </div>
+    <p style="font-size:11px;color:var(--dim);margin-top:12px;line-height:1.7">切换后“指派给我 / 我创建的”会按新身份重新统计；项目经理与管理员可见项目、团队管理，仅管理员可见用户管理。</p>`,
+    foot:`<button class="btn btn-ghost" data-act="modal-close">关闭</button>`
+  });
+}
+function switchRole(role){
+  S.role = role;
+  S.user = userById(ROLE_USER[role]);
+  closeModal();
+  if(!navItems().some(i=>i.key===S.view)){
+    if(S.view==='project-detail') S.view='issues';
+    if(S.view==='team-detail') S.view='issues';
+    if(S.view==='users') S.view='issues';
+    if(S.view==='projects'&&!can.project(role)) S.view='issues';
+    if(S.view==='teams'&&!can.team(role)) S.view='issues';
+  }
+  if(S.view==='issue-detail'){
+    const i = ISSUES.find(x=>x.id===S.issueId);
+    if(i) S.issueId = i.id;
+  }
+  S.page = 1;
+  renderPage();
+  toast('已切换为 '+roleLabel(role)+' 视角', 'ok');
+}
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const fn = ACT[el.dataset.act];
+  if(fn){ e.preventDefault(); fn(el, e); }
+});
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const el = e.target.closest('[data-act]');
+  if(!el || el.tagName==='BUTTON' || el.tagName==='TR') return;
+  const fn = ACT[el.dataset.act];
+  if(fn){ e.preventDefault(); fn(el, e); }
+});
+document.addEventListener('change', e=>{
+  const el = e.target.closest('[data-change]');
+  if(!el) return;
+  const k = el.dataset.change;
+  if(k==='filter-status'){ S.filterStatus = el.value; S.page=1; renderPage(); }
+  if(k==='filter-priority'){ S.filterPriority = el.value; S.page=1; renderPage(); }
+  if(k==='scope-project'){
+    const pid = el.value;
+    const vers = versionsOf(pid);
+    const sel = $('#scope-version');
+    if(sel){
+      sel.innerHTML = vers.map(v=>`<option value="${v.id}">${esc(v.name)} · ${esc(v.desc)}</option>`).join('');
+    }
+  }
+  if(k==='team-member-role'){
+    const team = TEAMS.find(t=>t.id===S.teamDetailId);
+    const m = team && team.members.find(x=>x.userId===el.dataset.uid);
+    if(m){ m.role = el.value; toast('已更新 '+userName(m.userId)+' 的角色为 '+roleLabel(el.value), 'ok'); }
+  }
+  if(k==='user-status'){ /* handled by click switch */ }
+});
+document.addEventListener('input', e=>{
+  const el = e.target.closest('[data-input]');
+  if(!el) return;
+  if(el.dataset.input==='project-search'){
+    S.projectSearch = el.value.trim();
+    S.focusId = 'project-search';
+    const list = $('#projects-body');
+    if(list){ list.innerHTML = projectRows(); }
+  }
+});
+/* ============================================================
+   视图：数据看板
+   ============================================================ */
+function viewDashboard(){
+  if(!versionById(S.versionId)) return noScopePage('数据看板','该项目还没有版本，暂时没有可统计的数据');
+  const scope = versionById(S.versionId);
+  const scoped = issuesOf(S.projectId, S.versionId);
+  const pending = scoped.filter(i=>i.status==='新建'||i.status==='处理中').length;
+  const todayNew = scoped.filter(i=>i.createdAt.slice(0,10)===todayStr).length;
+  const mineOpen = ISSUES.filter(i=>i.projectId===S.projectId && i.assignee===S.user.id && i.status!=='已关闭').length;
+  return `
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">数据看板</h1>
+      <p class="page-desc">按项目与版本统计工单分布、版本对比与近 7 天趋势，数据随选择同步刷新。</p>
+    </div>
+  </div>
+  <div class="scope-row">
+    <select class="select" data-change="dash-project" aria-label="看板项目">
+      ${PROJECTS.map(p=>`<option value="${p.id}" ${p.id===S.projectId?'selected':''}>${esc(p.name)}</option>`).join('')}
+    </select>
+    <select class="select" data-change="dash-version" aria-label="看板版本">
+      ${versionsOf(S.projectId).map(v=>`<option value="${v.id}" ${v.id===S.versionId?'selected':''}>${esc(v.name)} · ${esc(v.desc)}</option>`).join('')}
+    </select>
+    <span class="hint">当前统计范围：${esc(projectById(S.projectId).name)} / ${esc(scope.name)}</span>
+  </div>
+  <div class="stat-grid">
+    <div class="stat accent-slate">
+      <div class="k">工单总数<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+      <div class="v">${scoped.length}<small>条</small></div>
+      <div class="foot"><span class="tag">${esc(scope.name)}</span>当前版本全部工单</div>
+    </div>
+    <div class="stat accent-primary">
+      <div class="k">待处理<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <div class="v">${pending}<small>条</small></div>
+      <div class="foot"><span class="tag">新建 + 处理中</span>占总数 ${scoped.length?Math.round(pending/scoped.length*100):0}%</div>
+    </div>
+    <div class="stat accent-warn">
+      <div class="k">今日新增<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div class="v">${todayNew}<small>条</small></div>
+      <div class="foot"><span class="tag">${todayStr}</span>当天创建的工单</div>
+    </div>
+    <div class="stat accent-ok">
+      <div class="k">我的待办<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 8h5M16 12h5"/></svg></div>
+      <div class="v">${mineOpen}<small>条</small></div>
+      <div class="foot"><span class="tag">${esc(S.user.name)}</span>指派给我且未关闭</div>
+    </div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-head"><div><div class="chart-title">工单状态分布</div><div class="chart-note">${esc(scope.name)} · 当前版本 ${scoped.length} 条</div></div></div>
+      <div id="chartStatus" class="chart"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head"><div><div class="chart-title">各版本工单数量</div><div class="chart-note">${esc(projectById(S.projectId).name)} · 共 ${versionsOf(S.projectId).length} 个版本</div></div></div>
+      <div id="chartVersions" class="chart"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head"><div><div class="chart-title">近 7 天工单趋势</div><div class="chart-note">按创建时间统计当前版本</div></div></div>
+      <div id="chartTrend" class="chart"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head"><div><div class="chart-title">个人工单完成率</div><div class="chart-note">${esc(S.user.name)} · ${esc(projectById(S.projectId).name)} 全部版本</div></div></div>
+      <div style="position:relative">
+        <div id="chartMine" class="chart"></div>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;padding-bottom:8px">
+          <span id="ringPct" style="font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums">—</span>
+          <span style="font-size:10.5px;color:#8b97a8;margin-top:1px">完成率</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+let CHART_INSTANCES = [];
+function mountCharts(){
+  CHART_INSTANCES.forEach(c=>{ try{ c.dispose(); }catch(e){} });
+  CHART_INSTANCES = [];
+  if(!document.getElementById('chartStatus')) return;
+  const scoped = issuesOf(S.projectId, S.versionId);
+  const statusData = STATUS_ORDER.map(s=>({name:s+' '+scoped.filter(i=>i.status===s).length, value:scoped.filter(i=>i.status===s).length}));
+  const versions = versionsOf(S.projectId).slice().sort((a,b)=>a.created.localeCompare(b.created));
+  const vData = versions.map(v=>({name:v.name, value:issuesOf(S.projectId, v.id).length, current:v.id===S.versionId}));
+  const days = [];
+  for(let d=6;d>=0;d--){
+    const dt = new Date(2026,11,2-d);
+    const p = n=>String(n).padStart(2,'0');
+    days.push({key:dt.getFullYear()+'-'+p(dt.getMonth()+1)+'-'+p(dt.getDate()), label:(dt.getMonth()+1)+'/'+dt.getDate()});
+  }
+  const trend = days.map(d=>({name:d.label, value:scoped.filter(i=>i.createdAt.slice(0,10)===d.key).length}));
+  let mine = ISSUES.filter(i=>i.projectId===S.projectId && (i.assignee===S.user.id || i.creator===S.user.id));
+  if(!mine.length) mine = ISSUES.filter(i=>i.projectId===S.projectId);
+  const done = mine.filter(i=>i.status==='已关闭').length;
+  const rate = mine.length ? Math.round(done/mine.length*100) : 0;
+  const pctEl = $('#ringPct'); if(pctEl) pctEl.textContent = rate+'%';
+
+  if(!window.echarts){
+    ['chartStatus','chartVersions','chartTrend','chartMine'].forEach(id=>{
+      const el = $('#'+id);
+      if(el) el.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#8b97a8;text-align:center;line-height:1.7">图表库未加载<br>联网后可查看 ECharts 视图</div>';
+    });
+    return;
+  }
+  const base = {
+    textStyle:{fontFamily:'"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif',fontSize:11,color:'#5f6d80'},
+    tooltip:{confine:true,backgroundColor:'#101a27',borderWidth:0,textStyle:{color:'#e9f0f9',fontSize:11}},
+    animationDuration:220
+  };
+  const C = {new:'#5b6b82',processing:'#2a4fd7',review:'#d98a24',retest:'#6a4fc0',closed:'#137f57'};
+
+  const c1 = echarts.init($('#chartStatus'));
+  c1.setOption(Object.assign({}, base, {
+    color:[C.new,C.processing,C.review,C.retest,C.closed],
+    tooltip:Object.assign({},base.tooltip,{formatter:'{b}（{d}%）'}),
+    legend:{bottom:2,left:'center',icon:'circle',itemWidth:7,itemHeight:7,itemGap:13,textStyle:{fontSize:10.5,color:'#5f6d80'}},
+    series:[{type:'pie',radius:['0%','64%'],center:['50%','45%'],avoidLabelOverlap:true,
+      itemStyle:{borderColor:'#fff',borderWidth:2},
+      label:{fontSize:11,color:'#3b4757',formatter:'{b}'},
+      labelLine:{length:7,length2:5},
+      data:statusData}]
+  }));
+  if(statusData.every(d=>d.value===0)){
+    c1.setOption({series:[{data:[{name:'暂无数据',value:1,itemStyle:{color:'#e6eaf1'},label:{show:true,formatter:'暂无数据'}}]}]});
+  }
+
+  const c2 = echarts.init($('#chartVersions'));
+  c2.setOption(Object.assign({}, base, {
+    grid:{left:38,right:16,top:16,bottom:28},
+    tooltip:Object.assign({},base.tooltip,{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>p[0].name+'：'+p[0].value+' 条'}),
+    xAxis:{type:'category',data:vData.map(d=>d.name),axisLine:{lineStyle:{color:'#e6eaf1'}},axisTick:{show:false},axisLabel:{color:'#5f6d80',fontSize:11,margin:10}},
+    yAxis:{type:'value',minInterval:1,splitLine:{lineStyle:{color:'#eef1f6'}},axisLine:{show:false},axisLabel:{color:'#8b97a8',fontSize:10}},
+    series:[{type:'bar',barWidth:'38%',
+      data:vData.map(d=>({value:d.value,itemStyle:{color:d.current?'#2a4fd7':'#b3bfd0'}})),
+      label:{show:false},
+      itemStyle:{borderRadius:[2,2,0,0]}
+    }]
+  }));
+
+  const c3 = echarts.init($('#chartTrend'));
+  c3.setOption(Object.assign({}, base, {
+    grid:{left:34,right:18,top:18,bottom:28},
+    tooltip:Object.assign({},base.tooltip,{trigger:'axis',axisPointer:{type:'line',lineStyle:{color:'#c5cedb'},snap:false},formatter:p=>p[0].axisValue+'：'+p[0].value+' 条'}),
+    xAxis:{type:'category',boundaryGap:false,data:trend.map(d=>d.name),axisLine:{lineStyle:{color:'#dde3ec'}},axisTick:{show:false},axisLabel:{color:'#8b97a8',fontSize:10}},
+    yAxis:{type:'value',minInterval:1,splitLine:{lineStyle:{color:'#eef1f6'}},axisLine:{show:false},axisLabel:{color:'#8b97a8',fontSize:10}},
+    series:[{type:'line',data:trend.map(d=>d.value),symbol:'circle',symbolSize:5,
+      lineStyle:{width:2,color:'#2a4fd7'},itemStyle:{color:'#2a4fd7',borderColor:'#fff',borderWidth:1},
+      emphasis:{scale:1.3}}]
+  }));
+
+  const c4 = echarts.init($('#chartMine'));
+  c4.setOption(Object.assign({}, base, {
+    color:['#137f57','#e6eaf1'],
+    tooltip:Object.assign({},base.tooltip,{formatter:'{b}：{c} 条'}),
+    legend:{bottom:2,left:'center',icon:'circle',itemWidth:7,itemHeight:7,itemGap:13,textStyle:{fontSize:10.5,color:'#5f6d80'}},
+    series:[{type:'pie',radius:['44%','66%'],center:['50%','45%'],itemStyle:{borderColor:'#fff',borderWidth:2},
+      label:{show:false},labelLine:{show:false},
+      data:[{name:'已完成',value:done},{name:'未完成',value:Math.max(mine.length-done,0)}]}]
+  }));
+  if(!mine.length){
+    c4.setOption({series:[{data:[{name:'暂无指派',value:1,itemStyle:{color:'#e6eaf1'}}]}]});
+  }
+  CHART_INSTANCES = [c1,c2,c3,c4];
+}
+let resizeTimer = null;
+window.addEventListener('resize', ()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=>{ CHART_INSTANCES.forEach(c=>{ try{c.resize();}catch(e){} }); }, 160);
+});
+
+/* ============================================================
+   视图：项目管理
+   ============================================================ */
+function projectRows(){
+  const q = S.projectSearch;
+  const list = PROJECTS.filter(p=>!q || p.name.includes(q) || (p.desc||'').includes(q));
+  if(!list.length){
+    return `<tr><td colspan="6">${emptyState('没有匹配的项目','换个关键词，或清空搜索查看全部项目')}</td></tr>`;
+  }
+  return list.map(p=>{
+    const vcount = versionsOf(p.id).length;
+    const icount = issuesOf(p.id).length;
+    return `<tr class="clickable" data-act="open-project" data-id="${p.id}">
+      <td><div class="cell-main"><b>${esc(p.name)}</b><span class="mono">${p.id} · ${icount} 条工单</span></div></td>
+      <td><span class="ellip">${esc(p.desc)}</span></td>
+      <td>${esc(p.pm)}</td>
+      <td class="tnum">${vcount}</td>
+      <td><span class="mono">${esc(p.created)}</span></td>
+      <td><button class="btn btn-ghost btn-sm" data-act="open-project" data-id="${p.id}">进入</button></td>
+    </tr>`;
+  }).join('');
+}
+function viewProjects(){
+  return `
+  <div class="page-head">
+    <div><h1 class="page-title">项目管理</h1>
+      <p class="page-desc">维护项目与其下的版本，版本可导入全局团队模板；从版本直接进入工单管理。</p></div>
+    <div class="page-head-actions">
+      <span class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input class="input" id="project-search" data-input="project-search" placeholder="按项目名称搜索" value="${esc(S.projectSearch)}"></span>
+      ${can.project(S.role)?`<button class="btn btn-primary" data-act="new-project"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>新建项目</button>`:''}
+    </div>
+  </div>
+  <div class="card" style="overflow:hidden">
+    <div class="table-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:26%"><col style="width:30%"><col style="width:12%"><col style="width:10%"><col style="width:14%"><col style="width:8%"></colgroup>
+        <thead><tr><th>项目名称</th><th>项目描述</th><th>项目经理</th><th>版本数量</th><th>创建时间</th><th>操作</th></tr></thead>
+        <tbody id="projects-body">${projectRows()}</tbody>
+      </table>
+    </div>
+  </div>
+  <p style="font-size:11px;color:var(--dim);margin-top:10px">仅项目经理与管理员可新建项目与版本。点击行或“进入”查看项目详情。</p>`;
+}
+function viewProjectDetail(){
+  const p = projectById(S.projectDetailId) || projectById(S.projectId);
+  if(!p){ S.view='projects'; return viewProjects(); }
+  const vers = versionsOf(p.id);
+  return `
+  <button class="back-link" data-act="nav" data-key="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>返回项目列表</button>
+  <div class="info-card">
+    <div class="info-main">
+      <div class="info-name">${esc(p.name)}<span class="info-id">${p.id}</span></div>
+      <div class="info-desc">${esc(p.desc)}</div>
+      <div class="info-meta">
+        <div class="kv">项目经理<b>${esc(p.pm)}</b></div>
+        <div class="kv">版本数量<b>${vers.length}</b></div>
+        <div class="kv">工单总数<b>${issuesOf(p.id).length}</b></div>
+        <div class="kv">创建时间<b>${esc(p.created)}</b></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${can.project(S.role)?`<button class="btn btn-primary" data-act="new-version"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>新建版本</button>`:''}
+    </div>
+  </div>
+  <div class="card" style="overflow:hidden">
+    <div class="card-head"><span class="card-title">版本列表</span><span class="card-sub">按创建时间倒序</span></div>
+    <div class="table-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:14%"><col style="width:34%"><col style="width:16%"><col style="width:14%"><col style="width:12%"><col style="width:10%"></colgroup>
+        <thead><tr><th>版本号</th><th>版本描述</th><th>创建时间</th><th>团队名称</th><th>工单数量</th><th>操作</th></tr></thead>
+        <tbody>
+        ${vers.length?vers.map(v=>{
+          const team = TEAMS.find(t=>t.id===v.teamId);
+          return `<tr class="clickable" data-act="view-version-issues" data-id="${v.id}">
+            <td><span class="mono" style="color:var(--text);font-size:12.5px">${esc(v.name)}</span></td>
+            <td><span class="ellip">${esc(v.desc||'—')}</span></td>
+            <td><span class="mono">${esc(v.created)}</span></td>
+            <td>${team?esc(team.name):'<span class="muted">空团队</span>'}</td>
+            <td class="tnum">${issuesOf(p.id, v.id).length}</td>
+            <td><button class="btn btn-ghost btn-sm" data-act="view-version-issues" data-id="${v.id}">工单管理</button></td>
+          </tr>`;
+        }).join(''):`<tr><td colspan="6">${emptyState('该项目还没有版本','点击右上角“新建版本”创建第一个版本，并可导入团队模板')}</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   视图：团队管理
+   ============================================================ */
+function viewTeams(){
+  return `
+  <div class="page-head">
+    <div><h1 class="page-title">团队管理</h1>
+      <p class="page-desc">全局团队模板：一个用户在同一团队中只有一个角色；新建版本时可直接导入整个团队。</p></div>
+    <div class="page-head-actions">
+      ${can.team(S.role)?`<button class="btn btn-primary" data-act="new-team"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>新建团队</button>`:''}
+    </div>
+  </div>
+  <div class="card" style="overflow:hidden">
+    <div class="table-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:26%"><col style="width:36%"><col style="width:12%"><col style="width:14%"><col style="width:12%"></colgroup>
+        <thead><tr><th>团队名称</th><th>团队描述</th><th>成员数量</th><th>创建时间</th><th>操作</th></tr></thead>
+        <tbody>
+        ${TEAMS.length?TEAMS.map(t=>`<tr class="clickable" data-act="open-team" data-id="${t.id}">
+          <td><div class="cell-main"><b>${esc(t.name)}</b><span class="mono">${t.id}</span></div></td>
+          <td><span class="ellip">${esc(t.desc)}</span></td>
+          <td class="tnum">${t.members.length}</td>
+          <td><span class="mono">${esc(t.created)}</span></td>
+          <td><button class="btn btn-ghost btn-sm" data-act="open-team" data-id="${t.id}">编辑</button></td>
+        </tr>`).join(''):`<tr><td colspan="5">${emptyState('还没有团队','新建团队后可在版本中导入')}</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+function viewTeamDetail(){
+  const t = TEAMS.find(x=>x.id===S.teamDetailId);
+  if(!t){ S.view='teams'; return viewTeams(); }
+  return `
+  <button class="back-link" data-act="nav" data-key="teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>返回团队列表</button>
+  <div class="info-card">
+    <div class="info-main">
+      <div class="info-name">${esc(t.name)}<span class="info-id">${t.id}</span></div>
+      <div class="info-desc">${esc(t.desc)}</div>
+      <div class="info-meta">
+        <div class="kv">成员数量<b>${t.members.length}</b></div>
+        <div class="kv">创建时间<b>${esc(t.created)}</b></div>
+        <div class="kv">引用版本<b>${VERSIONS.filter(v=>v.teamId===t.id).map(v=>v.name).join('、')||'—'}</b></div>
+      </div>
+    </div>
+    ${can.team(S.role)?`<button class="btn btn-primary" data-act="add-member"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>添加成员</button>`:''}
+  </div>
+  <div class="card" style="overflow:hidden">
+    <div class="card-head"><span class="card-title">团队成员</span><span class="card-sub">角色变更即时生效</span></div>
+    <div class="table-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:20%"><col style="width:20%"><col style="width:34%"><col style="width:26%"></colgroup>
+        <thead><tr><th>用户名</th><th>真实姓名</th><th>角色</th><th>操作</th></tr></thead>
+        <tbody>
+        ${t.members.length?t.members.map(m=>{
+          const u = userById(m.userId);
+          return `<tr>
+            <td><span class="mono" style="color:var(--text);font-size:12px">${esc(u.username)}</span></td>
+            <td>${esc(u.name)}</td>
+            <td><select class="select team-role" data-change="team-member-role" data-uid="${u.id}" aria-label="成员角色">
+              ${Object.keys(ROLES).map(r=>`<option value="${r}" ${m.role===r?'selected':''}>${ROLES[r].label}</option>`).join('')}
+            </select></td>
+            <td><button class="btn btn-danger-ghost btn-sm" data-act="remove-member" data-uid="${u.id}">移除成员</button></td>
+          </tr>`;
+        }).join(''):`<tr><td colspan="4">${emptyState('团队还没有成员','点击右上角“添加成员”，可多选并统一分配角色')}</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p style="font-size:11px;color:var(--dim);margin-top:10px">移除成员会二次确认；已引用该团队的版本不会自动同步成员变更（原型以当前数据为准）。</p>`;
+}
+
+/* ============================================================
+   视图：用户管理
+   ============================================================ */
+function viewUsers(){
+  const rows = USERS.map(u=>`
+    <tr>
+      <td><span class="mono" style="color:var(--text);font-size:12px">${esc(u.username)}</span></td>
+      <td><div class="cell-main"><b>${esc(u.name)}</b><span>${roleLabel(u.role)}</span></div></td>
+      <td><span class="ellip">${esc(u.email||'—')}</span></td>
+      <td><span class="mono">${esc(u.phone||'—')}</span></td>
+      <td><span class="status-dot ${u.active?'':'off'}"><i></i>${u.active?'启用':'禁用'}</span></td>
+      <td><span class="mono">${esc(u.created)}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-subtle btn-sm" data-act="edit-user" data-id="${u.id}">编辑</button>
+        <button class="btn btn-subtle btn-sm" data-act="reset-password" data-id="${u.id}">重置密码</button>
+        <button class="btn btn-sm ${u.active?'btn-danger-ghost':'btn-ghost'}" data-act="toggle-user" data-id="${u.id}">${u.active?'禁用':'启用'}</button>
+      </td>
+    </tr>`).join('');
+  return `
+  <div class="page-head">
+    <div><h1 class="page-title">用户管理</h1>
+      <p class="page-desc">仅管理员可见。禁用用户后无法登录，但历史工单与操作日志保留。</p></div>
+    <div class="page-head-actions">
+      <button class="btn btn-primary" data-act="new-user"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>新建用户</button>
+    </div>
+  </div>
+  <div class="card" style="overflow:hidden">
+    <div class="table-wrap">
+      <table class="tbl" style="min-width:980px">
+        <colgroup><col style="width:13%"><col style="width:14%"><col style="width:22%"><col style="width:14%"><col style="width:9%"><col style="width:12%"><col style="width:16%"></colgroup>
+        <thead><tr><th>用户名</th><th>真实姓名</th><th>邮箱</th><th>手机号</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="pager"><div class="pager-info">共 ${USERS.length} 名用户 · 每页 20 条</div>
+      <div class="pager-btns"><button class="pg active">1</button></div></div>
+  </div>`;
+}
+
+/* ============================================================
+   项目 / 团队 / 用户：弹窗与处理
+   ============================================================ */
+function openNewProject(){
+  openModal({
+    title:'新建项目',
+    sub:'创建后可在项目详情中添加版本',
+    body:`<div class="field"><label>项目名称<span class="req">*</span></label><input class="input" id="np-name" placeholder="例如：会员权益中心" maxlength="24"></div>
+      <div class="field"><label>项目描述</label><textarea class="textarea" id="np-desc" style="min-height:74px" placeholder="一句话说明项目范围"></textarea></div>
+      <div class="field" style="margin-bottom:4px"><label>项目经理</label>
+        <select class="select" id="np-pm">${USERS.filter(u=>u.role==='pm').map(u=>`<option>${esc(u.name)}</option>`).join('')}</select></div>
+      <p class="form-error" id="np-error" style="margin-top:8px"></p>`,
+    foot:`<div class="left">新建项目暂不包含版本</div>
+      <button class="btn btn-ghost" data-act="modal-close">取消</button>
+      <button class="btn btn-primary" data-act="submit-project">创建项目</button>`
+  });
+}
+function submitProject(){
+  const name = $('#np-name').value.trim();
+  const err = $('#np-error');
+  if(!name){ err.textContent='请填写项目名称'; return; }
+  if(PROJECTS.some(p=>p.name===name)){ err.textContent='项目名称已存在'; return; }
+  const id = 'P'+(PROJECTS.length+1);
+  PROJECTS.push({id, name, desc:($('#np-desc').value.trim()||'—'), pm:$('#np-pm').value, created:todayStr});
+  closeModal(); S.view='projects'; S.projectSearch=''; renderPage();
+  toast('项目「'+name+'」已创建', 'ok');
+}
+function openNewVersion(){
+  const p = projectById(S.projectDetailId) || projectById(S.projectId);
+  openModal({
+    title:'新建版本',
+    sub:'所属项目：'+p.name,
+    body:`<div class="field"><label>版本号<span class="req">*</span></label><input class="input" id="nv-name" placeholder="建议格式：v2.6"></div>
+      <div class="field"><label>版本描述</label><input class="input" id="nv-desc" placeholder="例如：支付链路灰度与对账补偿"></div>
+      <div class="field" style="margin-bottom:4px"><label>导入团队</label>
+        <select class="select" id="nv-team"><option value="">不导入（空团队）</option>
+          ${TEAMS.map(t=>`<option value="${t.id}">${esc(t.name)} · ${t.members.length} 人</option>`).join('')}</select>
+        <span style="font-size:10.5px;color:var(--dim)">导入后版本拥有该团队全部成员及角色，后续团队变更不会自动同步。</span></div>
+      <p class="form-error" id="nv-error" style="margin-top:8px"></p>`,
+    foot:`<button class="btn btn-ghost" data-act="modal-close">取消</button>
+      <button class="btn btn-primary" data-act="submit-new-version">创建版本</button>`
+  });
+}
+function submitNewVersion(){
+  const p = projectById(S.projectDetailId) || projectById(S.projectId);
+  const name = $('#nv-name').value.trim();
+  const err = $('#nv-error');
+  if(!name){ err.textContent='请填写版本号'; return; }
+  if(!/^v?\d+(\.\d+){0,2}$/i.test(name)){ err.textContent='版本号格式建议为 v1.0 / v2.0'; return; }
+  if(versionsOf(p.id).some(v=>v.name.toLowerCase()===name.toLowerCase())){ err.textContent='该版本号已存在'; return; }
+  const vid = p.id+'-'+name;
+  VERSIONS.unshift({id:vid, projectId:p.id, name, desc:($('#nv-desc').value.trim()||'—'), created:todayStr, teamId:$('#nv-team').value||''});
+  closeModal();
+  S.projectId=p.id; S.versionId=vid; S.view='project-detail'; S.projectDetailId=p.id;
+  renderPage();
+  toast('版本 '+name+' 已创建', 'ok');
+}
+function openNewTeam(){
+  openModal({
+    title:'新建团队',
+    sub:'团队是全局模板，可在新建版本时导入',
+    body:`<div class="field"><label>团队名称<span class="req">*</span></label><input class="input" id="nt-name" placeholder="例如：会员权益小组" maxlength="20"></div>
+      <div class="field" style="margin-bottom:4px"><label>团队描述</label><textarea class="textarea" id="nt-desc" style="min-height:70px" placeholder="负责的业务范围"></textarea></div>
+      <p class="form-error" id="nt-error" style="margin-top:8px"></p>`,
+    foot:`<button class="btn btn-ghost" data-act="modal-close">取消</button>
+      <button class="btn btn-primary" data-act="submit-team">创建团队</button>`
+  });
+}
+function submitTeam(){
+  const name = $('#nt-name').value.trim();
+  if(!name){ $('#nt-error').textContent='请填写团队名称'; return; }
+  if(TEAMS.some(t=>t.name===name)){ $('#nt-error').textContent='团队名称已存在'; return; }
+  const id = 'T'+(TEAMS.length+1);
+  TEAMS.push({id, name, desc:($('#nt-desc').value.trim()||'—'), created:todayStr, members:[]});
+  closeModal(); S.view='teams'; renderPage();
+  toast('团队「'+name+'」已创建，可添加成员', 'ok');
+}
+function openAddMember(){
+  const t = TEAMS.find(x=>x.id===S.teamDetailId);
+  const avail = USERS.filter(u=>u.active && !t.members.some(m=>m.userId===u.id));
+  openModal({
+    title:'添加团队成员',
+    sub:t.name+' · 可多选，统一分配一个角色',
+    body:`<div class="field"><label>选择用户</label>
+      <div class="check-list">
+        ${avail.length?avail.map(u=>`<label class="check-row">
+          <input type="checkbox" class="am-user" value="${u.id}">
+          <span class="avatar">${esc(initials(u.name))}</span>
+          <span class="cr-main"><span class="cr-name">${esc(u.name)}</span><span class="cr-sub">${esc(u.username)} · ${roleLabel(u.role)}</span></span>
+        </label>`).join(''):'<div style="padding:16px;text-align:center;font-size:12px;color:#8b97a8">所有可用用户都已在团队中</div>'}
+      </div></div>
+      <div class="field" style="margin-bottom:2px"><label>统一角色</label>
+        <select class="select" id="am-role">${Object.keys(ROLES).map(r=>`<option value="${r}">${ROLES[r].label}</option>`).join('')}</select></div>
+      <p class="form-error" id="am-error" style="margin-top:8px"></p>`,
+    foot:`<button class="btn btn-ghost" data-act="modal-close">取消</button>
+      <button class="btn btn-primary" data-act="submit-member">添加所选成员</button>`
+  });
+}
+function submitMember(){
+  const t = TEAMS.find(x=>x.id===S.teamDetailId);
+  const ids = $$('.am-user', $('#modal-root')).filter(c=>c.checked).map(c=>c.value);
+  if(!ids.length){ $('#am-error').textContent='请至少选择一名用户'; return; }
+  const role = $('#am-role').value;
+  ids.forEach(id=>{ if(!t.members.some(m=>m.userId===id)) t.members.push({userId:id, role}); });
+  closeModal(); renderPage();
+  toast('已添加 '+ids.length+' 名成员，角色：'+roleLabel(role), 'ok');
+}
+function openEditUser(id){
+  const u = userById(id);
+  openModal({
+    title:'编辑用户',
+    sub:'用户名创建后不可修改，编辑不涉及密码',
+    body:`<div class="field"><label>用户名</label><input class="input" value="${esc(u.username)}" disabled style="background:#f7f8fa;color:#8b97a8"></div>
+      <div class="field"><label>真实姓名<span class="req">*</span></label><input class="input" id="eu-name" value="${esc(u.name)}"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="field"><label>邮箱</label><input class="input" id="eu-email" value="${esc(u.email||'')}"></div>
+        <div class="field"><label>手机号</label><input class="input" id="eu-phone" value="${esc(u.phone||'')}"></div>
+      </div>
+      <p class="form-error" id="eu-error"></p>`,
+    foot:`<button class="btn btn-ghost" data-act="modal-close">取消</button>
+      <button class="btn btn-primary" data-act="submit-user" data-id="${u.id}" data-mode="edit">保存修改</button>`
+  });
+}
+function openNewUser(){
+  openModal({
+    title:'新建用户',
+    sub:'账号由管理员创建，系统不提供注册入口',
+    body:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="field"><label>用户名<span class="req">*</span></label><input class="input" id="nu-username" placeholder="登录账号"></div>
+      <div class="field"><label>真实姓名<span class="req">*</span></label><input class="input" id="nu-name" placeholder="真实姓名"></div>
+      <div class="field"><label>邮箱</label><input class="input" id="nu-email" placeholder="name@bugflow.cn"></div>
+      <div class="field"><label>手机号</label><input class="input" id="nu-phone" placeholder="可选"></div>
+      </div>
+      <div class="field"><label>初始密码<span class="req">*</span></label><input class="input" id="nu-pass" type="text" placeholder="至少 6 位，首次登录后可修改"></div>
+      <div class="field" style="margin-bottom:2px"><label>系统角色</label>
+        <select class="select" id="nu-role">${Object.keys(ROLES).map(r=>`<option value="${r}">${ROLES[r].label}</option>`).join('')}</select>
+        <span style="font-size:10.5px;color:var(--dim)">角色决定登录后可见菜单；团队成员角色可在团队管理里单独调整。</span></div>
+      <p class="form-error" id="nu-error"></p>`,
+    foot:`<button class="btn btn-ghost" data-act="modal-close">取消</button>
+      <button class="btn btn-primary" data-act="submit-user" data-mode="create">创建用户</button>`
+  });
+}
+function submitUser(el){
+  const mode = el.dataset.mode;
+  if(mode==='create'){
+    const username = $('#nu-username').value.trim();
+    const name = $('#nu-name').value.trim();
+    const pass = $('#nu-pass').value;
+    if(!username){ $('#nu-error').textContent='请填写用户名'; return; }
+    if(USERS.some(u=>u.username===username)){ $('#nu-error').textContent='用户名已存在'; return; }
+    if(!name){ $('#nu-error').textContent='请填写真实姓名'; return; }
+    if(pass.length<6){ $('#nu-error').textContent='初始密码至少 6 位'; return; }
+    USERS.push({id:'u'+(USERS.length+1), username, name, role:$('#nu-role').value,
+      email:$('#nu-email').value.trim(), phone:$('#nu-phone').value.trim(), active:true, created:todayStr});
+    closeModal(); renderPage(); toast('用户「'+name+'」已创建', 'ok');
+  } else {
+    const u = userById(el.dataset.id);
+    const name = $('#eu-name').value.trim();
+    if(!name){ $('#eu-error').textContent='请填写真实姓名'; return; }
+    u.name = name; u.email = $('#eu-email').value.trim(); u.phone = $('#eu-phone').value.trim();
+    closeModal(); renderPage(); toast('用户信息已保存', 'ok');
+  }
+}
+function openResetPassword(id){
+  const u = userById(id);
+  openModal({
+    title:'重置密码',
+    sub:u.name+' · '+u.username,
+    body:`<div class="field" style="margin-bottom:8px"><label>新密码<span class="req">*</span></label>
+      <input class="input" id="rp-pass" type="text" placeholder="至少 6 位"><span style="font-size:10.5px;color:var(--dim)">原型不会真实修改密码，仅演示交互。</span></div>
+      <p class="form-error" id="rp-error"></p>`,
+    foot:`<button class="btn btn-ghost" data-act="modal-close">取消</button>
+      <button class="btn btn-primary" data-act="submit-reset" data-id="${u.id}">确认重置</button>`
+  });
+}
+function submitReset(id){
+  const pass = $('#rp-pass').value;
+  if(pass.length<6){ $('#rp-error').textContent='密码至少 6 位'; return; }
+  closeModal(); toast('已重置「'+userName(id)+'」的密码', 'ok');
+}
+function toggleUser(id){
+  const u = userById(id);
+  if(u.active){
+    confirmDialog('禁用该用户？', `<p class="confirm-text">禁用 <b>${esc(u.name)}（${esc(u.username)}）</b> 后，该用户将无法登录系统，已创建的工单与日志保留。</p>`,
+      '禁用用户', ()=>{ u.active=false; closeModal(); renderPage(); toast('已禁用 '+u.name, 'ok'); }, true);
+  } else {
+    u.active = true; renderPage(); toast('已启用 '+u.name, 'ok');
+  }
+}
+
+/* ============================================================
+   追加事件
+   ============================================================ */
+Object.assign(ACT, {
+  'switch-role': (el)=>switchRole(el.dataset.role),
+  'open-project': (el)=>setView('project-detail',{projectDetailId:el.dataset.id}),
+  'go-project': ()=>setView('project-detail',{projectDetailId:S.projectId}),
+  'view-version-issues': (el)=>{
+    const vid = el.dataset.id;
+    const v = versionById(vid);
+    S.projectId = v.projectId; S.versionId = vid; S.page=1; S.quick='all';
+    S.filterStatus=''; S.filterPriority='';
+    try{ localStorage.setItem(LS_SCOPE, JSON.stringify({projectId:v.projectId, versionId:vid})); }catch(e){}
+    setView('issues',{issueId:null});
+    toast('已进入 '+projectById(v.projectId).name+' · '+v.name, 'ok');
+  },
+  'new-project': ()=>openNewProject(),
+  'submit-project': ()=>submitProject(),
+  'new-version': ()=>openNewVersion(),
+  'submit-new-version': ()=>submitNewVersion(),
+  'open-team': (el)=>{ S.teamDetailId = el.dataset.id; setView('team-detail'); },
+  'new-team': ()=>openNewTeam(),
+  'submit-team': ()=>submitTeam(),
+  'add-member': ()=>openAddMember(),
+  'submit-member': ()=>submitMember(),
+  'remove-member': (el)=>{
+    const t = TEAMS.find(x=>x.id===S.teamDetailId);
+    const uid = el.dataset.uid;
+    confirmDialog('移除成员？', `<p class="confirm-text">确认将 <b>${esc(userName(uid))}</b> 从团队 <b>${esc(t.name)}</b> 中移除？其在版本中的历史工单不受影响。</p>`,
+      '移除成员', ()=>{
+        t.members = t.members.filter(m=>m.userId!==uid);
+        closeModal(); renderPage(); toast('已移除 '+userName(uid), 'ok');
+      }, true);
+  },
+  'new-user': ()=>openNewUser(),
+  'edit-user': (el)=>openEditUser(el.dataset.id),
+  'submit-user': (el)=>submitUser(el),
+  'reset-password': (el)=>openResetPassword(el.dataset.id),
+  'submit-reset': (el)=>submitReset(el.dataset.id),
+  'toggle-user': (el)=>toggleUser(el.dataset.id)
+});
+
+document.addEventListener('change', e=>{
+  const el = e.target.closest('[data-change]');
+  if(!el) return;
+  const k = el.dataset.change;
+  if(k==='dash-project'){
+    const pid = el.value;
+    const vers = versionsOf(pid);
+    S.projectId = pid;
+    if(vers.length) S.versionId = vers[0].id;
+    renderPage();
+  }
+  if(k==='dash-version'){
+    S.versionId = el.value;
+    renderPage();
+  }
+});
+
+/* ============================================================
+   启动
+   ============================================================ */
+fillRemember();
+
+</script>
+</body>
+</html>

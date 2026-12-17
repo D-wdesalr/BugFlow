@@ -1,0 +1,59 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: bugflow-server
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/bugflow?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false&createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+      continue-on-error: false
+  jackson:
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+jwt:
+  # 至少 32 字节，生产环境请通过环境变量覆盖
+  secret: ${JWT_SECRET:bugflow-issue-tracking-system-jwt-secret-2026}
+  expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
+  header: Authorization
+  prefix: "Bearer "
+
+algorithm:
+  base-url: ${ALGORITHM_BASE_URL:http://localhost:8000}
+  enabled: ${ALGORITHM_ENABLED:true}
+  connect-timeout-ms: 1500
+  read-timeout-ms: 2500
+  duplicate-threshold: 0.8
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8081,http://127.0.0.1:5173}
+
+logging:
+  level:
+    com.bugflow: info
+    org.springframework.security: warn

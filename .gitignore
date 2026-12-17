@@ -1,0 +1,32 @@
+# Java / Maven
+backend/target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.iws
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 日志与本地配置
+*.log
+.env
+logs/
+
+# 前端依赖与构建产物
+node_modules/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+
+# 系统文件
+.DS_Store
+Thumbs.db
